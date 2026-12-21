@@ -8,7 +8,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.phys.Vec3;
 
-public record ProjectileSpell(Element element) implements Spell {
+public record ProjectileSpell(Element element) implements Spell.Charged {
 	@Override
 	public String readyMessage() {
 		return element.readyMessage();

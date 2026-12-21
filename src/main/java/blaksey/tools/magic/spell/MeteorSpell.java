@@ -18,7 +18,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-public record MeteorSpell(Factory factory) implements Spell {
+public record MeteorSpell(Factory factory) implements Spell.Charged {
 	private static final int RANGE = 48;
 	private static final Vec3 DOWN = new Vec3(0, -1, 0);
 

@@ -46,6 +46,20 @@ enum SpellIcon {
 			"   ***       ",
 			"    #+       ",
 			"   +         "),
+	BEAM(0xFFFF731D, 0xFFFFCD42, 0xFFFFFFEC,
+			"          +  ",
+			"        + * +",
+			"         *#* ",
+			"       +*#* +",
+			"      +*#*+  ",
+			"     +*#*+   ",
+			"    +*#*+    ",
+			"   +*#*+     ",
+			"  +*#*+      ",
+			" +*#*+       ",
+			"+*#*+        ",
+			"*#*+         ",
+			"**+          "),
 	CHAIN(0xFFC84AA1, 0xFFFF88CD, 0xFFFFE9AE,
 			"         *   ",
 			"       * # * ",
@@ -77,6 +91,7 @@ enum SpellIcon {
 			case "meteor" -> METEOR;
 			case "tornado" -> TORNADO;
 			case "chain" -> CHAIN;
+			case "beam" -> BEAM;
 			default -> FIREBALL;
 		};
 	}

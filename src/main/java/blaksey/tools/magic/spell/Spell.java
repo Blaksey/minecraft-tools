@@ -8,8 +8,14 @@ import net.minecraft.world.entity.player.Player;
 public interface Spell {
 	record Cost(int durability) {}
 
-	String readyMessage();
+	interface Charged extends Spell {
+		String readyMessage();
 
-	// Return the cost only after the cast succeeds.
-	Optional<Cost> cast(ServerLevel level, Player player, CastTier tier, boolean empowered);
+		// Return the cost only after the cast succeeds.
+		Optional<Cost> cast(ServerLevel level, Player player, CastTier tier, boolean empowered);
+	}
+
+	interface Continuous extends Spell {
+		int channel(ServerLevel level, Player player, int elapsedTicks, boolean empowered);
+	}
 }

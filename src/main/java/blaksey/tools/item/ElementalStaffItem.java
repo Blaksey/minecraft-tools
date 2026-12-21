@@ -88,7 +88,7 @@ public class ElementalStaffItem extends Item {
 
 	@Override
 	public InteractionResult use(Level level, Player player, InteractionHand hand) {
-		if (player.isShiftKeyDown()) {
+		if (player.isShiftKeyDown() || selectedSpell(player.getItemInHand(hand)) instanceof Spell.Continuous) {
 			player.startUsingItem(hand);
 			return InteractionResult.CONSUME;
 		}
@@ -111,10 +111,19 @@ public class ElementalStaffItem extends Item {
 
 	@Override
 	public void onUseTick(Level level, LivingEntity user, ItemStack stack, int remaining) {
+		if (!(level instanceof ServerLevel server) || !(user instanceof Player player)) {
+			return;
+		}
+		Spell spell = selectedSpell(stack);
 		// Minecraft decrements remaining immediately after this callback.
-		if (level instanceof ServerLevel server && user instanceof Player player
-				&& USE_DURATION - remaining + 1 == CastTier.CHARGE_TICKS) {
-			player.sendOverlayMessage(Component.translatable(selectedSpell(stack).readyMessage()));
+		int elapsed = USE_DURATION - remaining;
+		if (spell instanceof Spell.Continuous continuous) {
+			int durability = continuous.channel(server, player, elapsed, isEmpowered(stack));
+			if (durability > 0) {
+				stack.hurtAndBreak(durability, player, player.getUsedItemHand());
+			}
+		} else if (spell instanceof Spell.Charged charged && elapsed + 1 == CastTier.CHARGE_TICKS) {
+			player.sendOverlayMessage(Component.translatable(charged.readyMessage()));
 			server.playSound(null, player.getX(), player.getY(), player.getZ(),
 					SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.7F, 1.3F);
 		}
@@ -126,6 +135,9 @@ public class ElementalStaffItem extends Item {
 			return false;
 		}
 
+		if (selectedSpell(stack) instanceof Spell.Continuous) {
+			return true;
+		}
 		CastTier tier = CastTier.onRelease(USE_DURATION - remaining);
 		return !(level instanceof ServerLevel server) || cast(server, player, player.getUsedItemHand(), tier);
 	}
@@ -141,7 +153,10 @@ public class ElementalStaffItem extends Item {
 
 	private boolean cast(ServerLevel server, Player player, InteractionHand hand, CastTier tier) {
 		ItemStack staff = player.getItemInHand(hand);
-		var cost = selectedSpell(staff).cast(server, player, tier, isEmpowered(staff));
+		if (!(selectedSpell(staff) instanceof Spell.Charged charged)) {
+			return false;
+		}
+		var cost = charged.cast(server, player, tier, isEmpowered(staff));
 		if (cost.isEmpty()) {
 			return false;
 		}

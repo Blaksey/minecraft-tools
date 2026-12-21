@@ -1,6 +1,7 @@
 package blaksey.tools.client;
 
 import blaksey.tools.CycleSpellPayload;
+import blaksey.tools.FireBeamPayload;
 import blaksey.tools.FireTornadoPayload;
 import blaksey.tools.SelectSpellPayload;
 import blaksey.tools.ToggleStaffPayload;
@@ -16,6 +17,8 @@ import net.minecraft.client.KeyMapping;
 public class BlakseySToolsClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
+		ClientPlayNetworking.registerGlobalReceiver(FireBeamPayload.TYPE,
+				(frame, context) -> BeamPreview.draw(context.client(), frame));
 		ClientPlayNetworking.registerGlobalReceiver(FireTornadoPayload.TYPE,
 				(frame, context) -> TornadoEmber.spawn(context.client(), frame));
 		KeyMapping toggle = KeyMappingHelper.registerKeyMapping(new KeyMapping(

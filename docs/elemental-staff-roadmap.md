@@ -25,7 +25,7 @@ anything that needs another pass.
 
 ## Phase 2 continued — Flame Beam
 
-- [ ] 14. Add continuous casting as the fifth spell. Track the crosshair while held, stop on release, respect cover and apply damage at regular intervals. Test both modes with simple particle feedback.
+- [x] 14. Add continuous casting as the fifth spell. Track the crosshair while held, stop on release, respect cover and apply damage at regular intervals. Provide simple particle feedback for both modes.
 - [ ] 15. Complete all six casts, including the wide burst, piercing attack and charged beams. Add sustained audio, converging charge particles, spiraling embers, impact sparks and a white-hot Solar Beam core.
 - [ ] 16. Add terrain carving to Solar Annihilation. Aim for a five-block-wide tunnel, preserve unbreakable blocks, respect mob griefing and limit work per tick. Test while sweeping the beam across a hillside.
 
@@ -57,6 +57,8 @@ Future spell ideas include novas (fire shockwave, flash freeze, thunderclap).
 
 ## Where to make changes
 
+- [BeamSpell](../src/main/java/blaksey/tools/magic/spell/BeamSpell.java) controls timing, targeting and cover. [BeamShape](../src/main/java/blaksey/tools/magic/spell/BeamShape.java) handles hitboxes. [FireBeam](../src/main/java/blaksey/tools/magic/element/FireBeam.java) sets range, spread, damage and ignition.
+
 - [SpellBook](../src/main/java/blaksey/tools/magic/spell/SpellBook.java) handles selection. Add playable spells in order in [ModItems](../src/main/java/blaksey/tools/item/ModItems.java). Keep IDs stable across saves.
 - [TornadoSpell](../src/main/java/blaksey/tools/magic/spell/TornadoSpell.java) moves and expires funnels. [TornadoPattern](../src/main/java/blaksey/tools/magic/spell/TornadoPattern.java) defines wind and balance. [FireTornado](../src/main/java/blaksey/tools/magic/element/FireTornado.java) provides ignition and particles.
 - [ElementalStaffItem](../src/main/java/blaksey/tools/item/ElementalStaffItem.java) handles input, mode, charging and paying the cost of a successful cast.
@@ -70,9 +72,9 @@ Future spell ideas include novas (fire shockwave, flash freeze, thunderclap).
 | Input | Action | Availability |
 | --- | --- | --- |
 | R | Toggle empowered mode (Inferno for fire) | Current |
-| Right-click | Standard cast | Current |
-| Sneak + release before the ready cue | Enhanced cast | Current |
-| Sneak + hold for 40 ticks, then release | Ultimate cast | Current |
+| Right-click | Standard cast, hold for Flame Beam | Current |
+| Sneak + release before the ready cue | Enhanced cast | First four spells |
+| Sneak + hold for 40 ticks, then release | Ultimate cast | First four spells |
 | V / Shift + V | Next / previous spell | Current |
 | G | Open or dismiss the spell wheel | Current |
 
@@ -88,18 +90,35 @@ sector previews the spell named above the wheel.
 | Wheel position | Shortcut | Spell |
 | --- | --- | --- |
 | Top | 1 | Fireball |
-| Right | 2 | Meteor |
-| Bottom | 3 | Tornado |
-| Left | 4 | Chain Explosion |
+| Upper right | 2 | Meteor |
+| Lower right | 3 | Tornado |
+| Lower left | 4 | Chain Explosion |
+| Upper left | 5 | Flame Beam |
 
 - Click an icon or use a number to select immediately. Arrow keys and the scroll wheel move the highlight. Enter or Space confirms.
 - Test Escape, G, right-click and clicking the center or outside the ring. All should close the wheel without changing the spell.
 - Confirm the wheel ignores input during a charge. Check the G binding under Gameplay and try a different GUI scale.
 
-- With a staff in either hand, press V and Shift + V. Cycle through Fireball, Meteor, Tornado and Chain Explosion. Main hand wins if both hands hold staffs.
+- With a staff in either hand, press V and Shift + V. Cycle through Fireball, Meteor, Tornado, Chain Explosion and Flame Beam. Main hand wins if both hands hold staffs.
 - Check R still changes modes. Pressing V while charging should leave the current cast alone.
 - With commands enabled, select Meteor on a main-hand staff and run `/data get entity @s SelectedItem`. Look for `blakseys-tools:selected_spell` set to `blakseys-tools:meteor`. Reload and inspect again before pressing V.
 - Select different spells on two staffs. Switch slots, reload the world and cast with both.
+
+## Flame Beam checks — Chunk 14
+
+Select Flame Beam with G then 5. Hold right-click and move your aim. Release
+before using R to switch modes. Sneaking currently produces the same stream.
+
+| Mode | Range | Targets | Damage per half-second before defenses | Ignition |
+| --- | ---: | --- | ---: | ---: |
+| Flamethrower | 12 blocks | Exposed targets in a cone up to 6 blocks wide | 3 | 3s |
+| Solar Beam | 48 blocks | First living target along the ray | 7 | 5s |
+
+- Sweep across a group, then line up two mobs in Inferno. Check that the first shields the second.
+- Try solid cover and a mob just behind a wall at the cone edge. Neither mode should ignite or destroy blocks.
+- Release, swap slots and try the offhand. The stream should stop without firing a charged attack. Existing burns can continue.
+- In Survival, expect one durability point at the start of each second, including the first tick. Creative should preserve durability.
+- Switch back to another spell and check quick, enhanced and charged casts.
 
 ## Chain Explosion checks
 
@@ -199,3 +218,4 @@ from a distance. Fire can spread even when a blast leaves blocks intact.
 | 11 | First playtest found the spin hard to see. Replaced stationary flame clusters with orbiting embers and removed spell cooldowns across all three spells. Build and Fabric initialization passed. | Recheck rotation from the side, rapid casting, mob release and frame rate with overlapping funnels. |
 | 12 | Build and Fabric startup passed. Temporary checks covered all six chain profiles, loops, empty targets and crowds of 100. | Playtest alongside the spell wheel. |
 | 13 | Combined build and Fabric startup passed. Temporary layout checks matched drawn and clickable sectors at six sizes. | Verify in-game appearance, keyboard and mouse input, cancellation and saved selection. |
+| 14 | Temporary checks covered ray and cone geometry across 360 directions and five-sector wheel layout at six sizes. | Playtest tracking, cover, damage and durability before the visual and attack pass. |

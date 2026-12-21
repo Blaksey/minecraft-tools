@@ -26,7 +26,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
-public record ChainSpell(FireElement fire) implements Spell {
+public record ChainSpell(FireElement fire) implements Spell.Charged {
 	public static final String TAG = "blakseys-tools.chain";
 	private static final String ENHANCED = "blakseys-tools.chain_enhanced";
 	private static final int HOP_TICKS = 5;

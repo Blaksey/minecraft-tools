@@ -29,6 +29,7 @@ public class BlakseySTools implements ModInitializer {
 		TornadoSpell.initialize();
 		ChainSpell.initialize();
 		PayloadTypeRegistry.clientboundPlay().register(FireTornadoPayload.TYPE, FireTornadoPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(FireBeamPayload.TYPE, FireBeamPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(SelectSpellPayload.TYPE,
 				Identifier.STREAM_CODEC.map(SelectSpellPayload::new, SelectSpellPayload::spell));
 		ServerPlayNetworking.registerGlobalReceiver(SelectSpellPayload.TYPE,

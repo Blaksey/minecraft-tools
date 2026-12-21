@@ -21,7 +21,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
-public record TornadoSpell(Effects effects) implements Spell {
+public record TornadoSpell(Effects effects) implements Spell.Charged {
 	public interface Effects {
 		String readyMessage();
 		void affect(Mob mob, boolean empowered);
