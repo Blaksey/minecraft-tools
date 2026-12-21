@@ -21,7 +21,7 @@ anything that needs another pass.
 - [x] 10. Add a falling meteor, a meteor shower and an ultimate barrage.
 - [x] 11. Add a vortex, fire tornado and firestorm. Share movement, pull, lift and lifetime across elements.
 - [x] 12. Add explosive, chained and cascading attacks. Cap jumps and verify a chain terminates even in a crowd.
-- [ ] 13. Add a radial spell menu and icons. Check selection, cancellation and keyboard controls.
+- [x] 13. Add a radial spell menu and icons. Check selection, cancellation and keyboard controls.
 
 ## Phase 3 — More elements
 
@@ -58,11 +58,27 @@ novas (fire shockwave, flash freeze, thunderclap).
 | Sneak + release before the ready cue | Enhanced cast | Current |
 | Sneak + hold for 40 ticks, then release | Ultimate cast | Current |
 | V / Shift + V | Next / previous spell | Current |
+| G | Open or dismiss the spell wheel | Current |
 
 All staff spells can be recast without a spell cooldown. Ultimate casts still
 require a two-second charge. Each successful cast costs durability in Survival.
 
 ## Spell selection checks
+
+Press G while holding a staff. The wheel opens over live gameplay and does not
+pause the world. The center shows the active spell number. The highlighted
+sector previews the spell named above the wheel.
+
+| Wheel position | Shortcut | Spell |
+| --- | --- | --- |
+| Top | 1 | Fireball |
+| Right | 2 | Meteor |
+| Bottom | 3 | Tornado |
+| Left | 4 | Chain Explosion |
+
+- Click an icon or use a number to select immediately. Arrow keys and the scroll wheel move the highlight. Enter or Space confirms.
+- Test Escape, G, right-click and clicking the center or outside the ring. All should close the wheel without changing the spell.
+- Confirm the wheel ignores input during a charge. Check the G binding under Gameplay and try a different GUI scale.
 
 - With a staff in either hand, press V and Shift + V. Cycle through Fireball, Meteor, Tornado and Chain Explosion. Main hand wins if both hands hold staffs.
 - Check R still changes modes. Pressing V while charging should leave the current cast alone.
@@ -166,3 +182,4 @@ from a distance. Fire can spread even when a blast leaves blocks intact.
 | 10 | Meteor playtest passed. | Save further balance feedback for a later pass. |
 | 11 | First playtest found the spin hard to see. Replaced stationary flame clusters with orbiting embers and removed spell cooldowns across all three spells. Build and Fabric initialization passed. | Recheck rotation from the side, rapid casting, mob release and frame rate with overlapping funnels. |
 | 12 | Build and Fabric startup passed. Temporary checks covered all six chain profiles, loops, empty targets and crowds of 100. | Playtest alongside the spell wheel. |
+| 13 | Combined build and Fabric startup passed. Temporary layout checks matched drawn and clickable sectors at six sizes. | Verify in-game appearance, keyboard and mouse input, cancellation and saved selection. |

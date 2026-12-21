@@ -6,6 +6,7 @@ import blaksey.tools.magic.spell.Spell;
 import blaksey.tools.magic.spell.SpellBook;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -29,7 +30,11 @@ public class ElementalStaffItem extends Item {
 		this.spells = spells;
 	}
 
-	private static ItemStack heldStaff(Player player) {
+	public SpellBook spells() {
+		return spells;
+	}
+
+	public static ItemStack heldStaff(Player player) {
 		if (player.isUsingItem() || player.isSpectator() || !player.isAlive()) {
 			return ItemStack.EMPTY;
 		}
@@ -48,7 +53,21 @@ public class ElementalStaffItem extends Item {
 		}
 
 		SpellBook book = item.spells;
-		int index = book.cycle(staff.get(ModItems.SELECTED_SPELL), backwards);
+		applySelection(player, staff, book, book.cycle(staff.get(ModItems.SELECTED_SPELL), backwards));
+	}
+
+	public static void selectSpell(Player player, Identifier id) {
+		ItemStack staff = heldStaff(player);
+		if (staff.getItem() instanceof ElementalStaffItem item) {
+			int index = item.spells.selectedIndex(id);
+			// Unknown saved IDs default to the first spell. Network requests must match exactly.
+			if (item.spells.entries().get(index).id().equals(id)) {
+				applySelection(player, staff, item.spells, index);
+			}
+		}
+	}
+
+	private static void applySelection(Player player, ItemStack staff, SpellBook book, int index) {
 		var selected = book.entries().get(index);
 		staff.set(ModItems.SELECTED_SPELL, selected.id());
 		player.sendOverlayMessage(Component.translatable("message.blakseys-tools.spell_selected",

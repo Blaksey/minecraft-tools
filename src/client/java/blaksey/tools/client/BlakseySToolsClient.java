@@ -2,6 +2,7 @@ package blaksey.tools.client;
 
 import blaksey.tools.CycleSpellPayload;
 import blaksey.tools.FireTornadoPayload;
+import blaksey.tools.SelectSpellPayload;
 import blaksey.tools.ToggleStaffPayload;
 import blaksey.tools.item.ElementalStaffItem;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -23,6 +24,9 @@ public class BlakseySToolsClient implements ClientModInitializer {
 		KeyMapping cycle = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 				"key.blakseys-tools.cycle_spell", InputConstants.KEY_V, KeyMapping.Category.GAMEPLAY),
 				KeyMappingContext.IN_GAME);
+		KeyMapping wheel = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+				"key.blakseys-tools.spell_wheel", InputConstants.KEY_G, KeyMapping.Category.GAMEPLAY),
+				KeyMappingContext.IN_GAME);
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			boolean holdingStaff = client.player != null
 					&& client.player.isHolding(stack -> stack.getItem() instanceof ElementalStaffItem);
@@ -34,6 +38,14 @@ public class BlakseySToolsClient implements ClientModInitializer {
 			while (cycle.consumeClick()) {
 				if (holdingStaff && ClientPlayNetworking.canSend(CycleSpellPayload.TYPE)) {
 					ClientPlayNetworking.send(new CycleSpellPayload(client.hasShiftDown()));
+				}
+			}
+			while (wheel.consumeClick()) {
+				if (holdingStaff && client.gui.screen() == null && ClientPlayNetworking.canSend(SelectSpellPayload.TYPE)) {
+					var stack = ElementalStaffItem.heldStaff(client.player);
+					if (stack.getItem() instanceof ElementalStaffItem staff) {
+						client.gui.setScreen(new SpellWheelScreen(staff, stack, wheel));
+					}
 				}
 			}
 		});
