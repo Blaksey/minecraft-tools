@@ -1,0 +1,108 @@
+package blaksey.tools.item;
+
+import blaksey.tools.magic.CastTier;
+import blaksey.tools.magic.element.Element;
+import blaksey.tools.magic.spell.ProjectileSpell;
+import blaksey.tools.magic.spell.Spell;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.world.level.Level;
+
+public class ElementalStaffItem extends Item {
+	private static final int USE_DURATION = 72000;
+	private final Element element;
+	private final Spell spell;
+
+	public ElementalStaffItem(Properties properties, Element element) {
+		super(properties);
+		this.element = element;
+		this.spell = new ProjectileSpell(element);
+	}
+
+	public static void toggleMode(Player player) {
+		if (player.isUsingItem() || player.isSpectator() || !player.isAlive()) {
+			return;
+		}
+		ItemStack staff = player.getMainHandItem();
+		if (!(staff.getItem() instanceof ElementalStaffItem)) {
+			staff = player.getOffhandItem();
+		}
+		if (!(staff.getItem() instanceof ElementalStaffItem item)) {
+			return;
+		}
+
+		// The model component persists on this staff and syncs to other clients.
+		boolean enable = !item.isEmpowered(staff);
+		staff.set(DataComponents.ITEM_MODEL, item.element.model(enable));
+		player.sendOverlayMessage(Component.translatable(item.element.modeMessage(enable)));
+	}
+
+	@Override
+	public InteractionResult use(Level level, Player player, InteractionHand hand) {
+		if (player.isShiftKeyDown()) {
+			player.startUsingItem(hand);
+			return InteractionResult.CONSUME;
+		}
+
+		if (level instanceof ServerLevel server && !cast(server, player, hand, CastTier.STANDARD)) {
+			return InteractionResult.FAIL;
+		}
+		return InteractionResult.SUCCESS;
+	}
+
+	@Override
+	public int getUseDuration(ItemStack stack, LivingEntity user) {
+		return USE_DURATION;
+	}
+
+	@Override
+	public ItemUseAnimation getUseAnimation(ItemStack stack) {
+		return ItemUseAnimation.BOW;
+	}
+
+	@Override
+	public void onUseTick(Level level, LivingEntity user, ItemStack stack, int remaining) {
+		// Minecraft decrements remaining immediately after this callback.
+		if (level instanceof ServerLevel server && user instanceof Player player
+				&& USE_DURATION - remaining + 1 == CastTier.CHARGE_TICKS) {
+			player.sendOverlayMessage(Component.translatable(element.readyMessage()));
+			server.playSound(null, player.getX(), player.getY(), player.getZ(),
+					SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.7F, 1.3F);
+		}
+	}
+
+	@Override
+	public boolean releaseUsing(ItemStack stack, Level level, LivingEntity user, int remaining) {
+		if (!(user instanceof Player player)) {
+			return false;
+		}
+
+		CastTier tier = CastTier.onRelease(USE_DURATION - remaining);
+		return !(level instanceof ServerLevel server) || cast(server, player, player.getUsedItemHand(), tier);
+	}
+
+	private boolean isEmpowered(ItemStack stack) {
+		return element.model(true).equals(stack.get(DataComponents.ITEM_MODEL));
+	}
+
+	private boolean cast(ServerLevel server, Player player, InteractionHand hand, CastTier tier) {
+		ItemStack staff = player.getItemInHand(hand);
+		var cost = spell.cast(server, player, tier, isEmpowered(staff));
+		if (cost.isEmpty()) {
+			return false;
+		}
+		player.getCooldowns().addCooldown(staff, cost.get().cooldownTicks());
+		staff.hurtAndBreak(cost.get().durability(), player, hand);
+		return true;
+	}
+}

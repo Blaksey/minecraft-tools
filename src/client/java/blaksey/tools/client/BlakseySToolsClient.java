@@ -1,7 +1,7 @@
 package blaksey.tools.client;
 
 import blaksey.tools.ToggleStaffPayload;
-import blaksey.tools.item.ModItems;
+import blaksey.tools.item.ElementalStaffItem;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -18,7 +18,7 @@ public class BlakseySToolsClient implements ClientModInitializer {
 				KeyMappingContext.IN_GAME);
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			while (toggle.consumeClick()) {
-				if (client.player != null && client.player.isHolding(ModItems.FIREBALL_STAFF)
+				if (client.player != null && client.player.isHolding(stack -> stack.getItem() instanceof ElementalStaffItem)
 						&& ClientPlayNetworking.canSend(ToggleStaffPayload.TYPE)) {
 					ClientPlayNetworking.send(new ToggleStaffPayload());
 				}

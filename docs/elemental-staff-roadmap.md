@@ -16,7 +16,7 @@ anything that needs another pass.
 
 ## Phase 2 — Shared magic and new fire spells
 
-- [ ] 8. Separate staff controls, cast tiers, projectile behavior and fire effects. Check all six existing attacks against the table below.
+- [x] 8. Separate staff controls, cast tiers, projectile behavior and fire effects. Check all six existing attacks against the table below.
 - [ ] 9. Cycle spells in both directions, show the selection and remember it on each staff. Verify switching slots and reloading a world.
 - [ ] 10. Add a falling meteor, a meteor shower and an ultimate barrage. Verify targeting and impact timing.
 - [ ] 11. Add a vortex, fire tornado and firestorm. Share movement, pull, lift and lifetime across elements. Verify entities are released when the vortex ends.
@@ -38,6 +38,14 @@ novas (fire shockwave, flash freeze, thunderclap).
 - [ ] Custom enchantments
 - [ ] Configurable power and terrain damage
 - [ ] Crafting and loot for additional staffs
+
+## Where to make changes
+
+- [ElementalStaffItem](../src/main/java/blaksey/tools/item/ElementalStaffItem.java) handles input, mode, charging and paying the cost of a successful cast.
+- [CastTier](../src/main/java/blaksey/tools/magic/CastTier.java) determines when an enhanced cast becomes an ultimate.
+- [Spell](../src/main/java/blaksey/tools/magic/spell/Spell.java) defines casting. [ProjectileSpell](../src/main/java/blaksey/tools/magic/spell/ProjectileSpell.java) handles aiming and spawning for any projectile element.
+- [Element](../src/main/java/blaksey/tools/magic/element/Element.java) defines staff appearance and projectile effects. [FireElement](../src/main/java/blaksey/tools/magic/element/FireElement.java) supplies the fire variants.
+- [FireShot](../src/main/java/blaksey/tools/magic/element/FireShot.java) holds attack balance. [FireImpact](../src/main/java/blaksey/tools/magic/element/FireImpact.java) controls splash ignition, blast exposure and terrain damage.
 
 ## Controls
 
@@ -76,3 +84,4 @@ from a distance. Fire can spread even when a blast leaves blocks intact.
 | --- | --- | --- |
 | 1–6 | In-game testing passed | Keep the tuned launch speed of 1.2 blocks per tick. |
 | 7 | Inferno tested. Direct ignition fix built. | Retest the canopy shot. |
+| 8 | Build and Fabric initialization passed. A standalone check verified six attack profiles and five charge durations. | Run the in-game checklist before starting spell selection. |

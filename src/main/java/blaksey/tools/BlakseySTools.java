@@ -1,6 +1,6 @@
 package blaksey.tools;
 
-import blaksey.tools.item.FireballStaffItem;
+import blaksey.tools.item.ElementalStaffItem;
 import blaksey.tools.item.ModItems;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -25,7 +25,7 @@ public class BlakseySTools implements ModInitializer {
 		ModItems.initialize();
 		PayloadTypeRegistry.serverboundPlay().register(ToggleStaffPayload.TYPE, StreamCodec.unit(new ToggleStaffPayload()));
 		ServerPlayNetworking.registerGlobalReceiver(ToggleStaffPayload.TYPE,
-				(payload, context) -> FireballStaffItem.toggleMode(context.player()));
+				(payload, context) -> ElementalStaffItem.toggleMode(context.player()));
 	}
 
 	public static Identifier id(String path) {

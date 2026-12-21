@@ -1,0 +1,13 @@
+package blaksey.tools.magic.spell;
+
+import blaksey.tools.magic.CastTier;
+import java.util.Optional;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
+
+public interface Spell {
+	record Cost(int cooldownTicks, int durability) {}
+
+	// Return the cost only after the cast succeeds.
+	Optional<Cost> cast(ServerLevel level, Player player, CastTier tier, boolean empowered);
+}
