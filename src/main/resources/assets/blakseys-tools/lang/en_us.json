@@ -1,6 +1,9 @@
 {
   "item.blakseys-tools.fireball_staff": "Fireball Staff",
   "key.blakseys-tools.toggle_staff": "Toggle Fireball Staff mode",
+  "key.blakseys-tools.cycle_spell": "Cycle staff spell (hold Shift to reverse)",
+  "spell.blakseys-tools.fireball": "Fireball",
+  "message.blakseys-tools.spell_selected": "Spell: %s (%s/%s)",
   "message.blakseys-tools.inferno": "Inferno mode enabled",
   "message.blakseys-tools.normal": "Normal mode enabled",
   "message.blakseys-tools.destructive_ready": "Destructive fireball ready! Release to fire."

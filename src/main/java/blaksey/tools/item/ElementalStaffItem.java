@@ -2,8 +2,8 @@ package blaksey.tools.item;
 
 import blaksey.tools.magic.CastTier;
 import blaksey.tools.magic.element.Element;
-import blaksey.tools.magic.spell.ProjectileSpell;
 import blaksey.tools.magic.spell.Spell;
+import blaksey.tools.magic.spell.SpellBook;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -21,22 +21,42 @@ import net.minecraft.world.level.Level;
 public class ElementalStaffItem extends Item {
 	private static final int USE_DURATION = 72000;
 	private final Element element;
-	private final Spell spell;
+	private final SpellBook spells;
 
-	public ElementalStaffItem(Properties properties, Element element) {
+	public ElementalStaffItem(Properties properties, Element element, SpellBook spells) {
 		super(properties);
 		this.element = element;
-		this.spell = new ProjectileSpell(element);
+		this.spells = spells;
+	}
+
+	private static ItemStack heldStaff(Player player) {
+		if (player.isUsingItem() || player.isSpectator() || !player.isAlive()) {
+			return ItemStack.EMPTY;
+		}
+		ItemStack staff = player.getMainHandItem();
+		if (staff.getItem() instanceof ElementalStaffItem) {
+			return staff;
+		}
+		ItemStack offhand = player.getOffhandItem();
+		return offhand.getItem() instanceof ElementalStaffItem ? offhand : ItemStack.EMPTY;
+	}
+
+	public static void cycleSpell(Player player, boolean backwards) {
+		ItemStack staff = heldStaff(player);
+		if (!(staff.getItem() instanceof ElementalStaffItem item)) {
+			return;
+		}
+
+		SpellBook book = item.spells;
+		int index = book.cycle(staff.get(ModItems.SELECTED_SPELL), backwards);
+		var selected = book.entries().get(index);
+		staff.set(ModItems.SELECTED_SPELL, selected.id());
+		player.sendOverlayMessage(Component.translatable("message.blakseys-tools.spell_selected",
+				Component.translatable(selected.id().toLanguageKey("spell")), index + 1, book.entries().size()));
 	}
 
 	public static void toggleMode(Player player) {
-		if (player.isUsingItem() || player.isSpectator() || !player.isAlive()) {
-			return;
-		}
-		ItemStack staff = player.getMainHandItem();
-		if (!(staff.getItem() instanceof ElementalStaffItem)) {
-			staff = player.getOffhandItem();
-		}
+		ItemStack staff = heldStaff(player);
 		if (!(staff.getItem() instanceof ElementalStaffItem item)) {
 			return;
 		}
@@ -97,6 +117,8 @@ public class ElementalStaffItem extends Item {
 
 	private boolean cast(ServerLevel server, Player player, InteractionHand hand, CastTier tier) {
 		ItemStack staff = player.getItemInHand(hand);
+		int index = spells.selectedIndex(staff.get(ModItems.SELECTED_SPELL));
+		Spell spell = spells.entries().get(index).spell();
 		var cost = spell.cast(server, player, tier, isEmpowered(staff));
 		if (cost.isEmpty()) {
 			return false;

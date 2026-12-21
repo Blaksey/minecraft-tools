@@ -5,6 +5,7 @@ import blaksey.tools.item.ModItems;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
 import net.minecraft.resources.Identifier;
@@ -23,6 +24,10 @@ public class BlakseySTools implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		ModItems.initialize();
+		PayloadTypeRegistry.serverboundPlay().register(CycleSpellPayload.TYPE,
+				ByteBufCodecs.BOOL.map(CycleSpellPayload::new, CycleSpellPayload::backwards));
+		ServerPlayNetworking.registerGlobalReceiver(CycleSpellPayload.TYPE,
+				(payload, context) -> ElementalStaffItem.cycleSpell(context.player(), payload.backwards()));
 		PayloadTypeRegistry.serverboundPlay().register(ToggleStaffPayload.TYPE, StreamCodec.unit(new ToggleStaffPayload()));
 		ServerPlayNetworking.registerGlobalReceiver(ToggleStaffPayload.TYPE,
 				(payload, context) -> ElementalStaffItem.toggleMode(context.player()));

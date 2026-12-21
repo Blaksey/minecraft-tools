@@ -17,7 +17,7 @@ anything that needs another pass.
 ## Phase 2 — Shared magic and new fire spells
 
 - [x] 8. Separate staff controls, cast tiers, projectile behavior and fire effects. Check all six existing attacks against the table below.
-- [ ] 9. Cycle spells in both directions, show the selection and remember it on each staff. Verify switching slots and reloading a world.
+- [x] 9. Cycle spells in both directions, show the selection and remember it on each staff.
 - [ ] 10. Add a falling meteor, a meteor shower and an ultimate barrage. Verify targeting and impact timing.
 - [ ] 11. Add a vortex, fire tornado and firestorm. Share movement, pull, lift and lifetime across elements. Verify entities are released when the vortex ends.
 - [ ] 12. Add explosive, chained and cascading attacks. Cap jumps and verify a chain terminates even in a crowd.
@@ -41,6 +41,8 @@ novas (fire shockwave, flash freeze, thunderclap).
 
 ## Where to make changes
 
+- [SpellBook](../src/main/java/blaksey/tools/magic/spell/SpellBook.java) handles selection. Add playable spells in order in [ModItems](../src/main/java/blaksey/tools/item/ModItems.java). Keep IDs stable across saves.
+
 - [ElementalStaffItem](../src/main/java/blaksey/tools/item/ElementalStaffItem.java) handles input, mode, charging and paying the cost of a successful cast.
 - [CastTier](../src/main/java/blaksey/tools/magic/CastTier.java) determines when an enhanced cast becomes an ultimate.
 - [Spell](../src/main/java/blaksey/tools/magic/spell/Spell.java) defines casting. [ProjectileSpell](../src/main/java/blaksey/tools/magic/spell/ProjectileSpell.java) handles aiming and spawning for any projectile element.
@@ -55,7 +57,14 @@ novas (fire shockwave, flash freeze, thunderclap).
 | Right-click | Standard cast | Current |
 | Sneak + release before the ready cue | Enhanced cast | Current |
 | Sneak + hold for 40 ticks, then release | Ultimate cast | Current |
-| V / Shift + V | Next / previous spell | Planned for 9 |
+| V / Shift + V | Next / previous spell | Current |
+
+## Spell selection checks
+
+- With a staff in either hand, press V and Shift + V. Both show **Spell: Fireball (1/1)** until a second spell is available. Main hand wins if both hands hold staffs.
+- Check R still changes modes. Pressing V while charging should leave the current cast alone.
+- With commands enabled, press V with a main-hand staff and run `/data get entity @s SelectedItem`. Look for `blakseys-tools:selected_spell` set to `blakseys-tools:fireball`. Reload and inspect again before pressing V.
+- Once Meteor is available, select different spells on two staffs. Switch slots, reload the world and cast with both.
 
 ## Fireball regression checklist
 
@@ -85,3 +94,4 @@ from a distance. Fire can spread even when a blast leaves blocks intact.
 | 1–6 | In-game testing passed | Keep the tuned launch speed of 1.2 blocks per tick. |
 | 7 | Inferno tested. Direct ignition fix built. | Canopy shot included in the Chunk 8 checklist. |
 | 8 | Build and Fabric initialization passed. A standalone check verified six attack profiles and five charge durations. In-game regression testing found zero regressions. | Ready for Chunk 9 — spell selection. |
+| 9 | Build and Fabric initialization passed. Temporary checks covered cycling, wraparound, missing selections and saved IDs after reordering. | Run the spell selection checks above. |

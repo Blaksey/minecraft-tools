@@ -2,20 +2,34 @@ package blaksey.tools.item;
 
 import blaksey.tools.BlakseySTools;
 import blaksey.tools.magic.element.FireElement;
+import blaksey.tools.magic.spell.ProjectileSpell;
+import blaksey.tools.magic.spell.SpellBook;
+import java.util.List;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 
 public final class ModItems {
+	public static final DataComponentType<Identifier> SELECTED_SPELL = Registry.register(
+			BuiltInRegistries.DATA_COMPONENT_TYPE, BlakseySTools.id("selected_spell"),
+			DataComponentType.<Identifier>builder().persistent(Identifier.CODEC)
+					.networkSynchronized(Identifier.STREAM_CODEC).build());
+
 	private static final ResourceKey<Item> STAFF_KEY =
 			ResourceKey.create(Registries.ITEM, BlakseySTools.id("fireball_staff"));
+	private static final FireElement FIRE = new FireElement();
+	private static final SpellBook FIRE_SPELLS = new SpellBook(List.of(
+			new SpellBook.Entry(BlakseySTools.id("fireball"), new ProjectileSpell(FIRE))
+	));
 	public static final Item FIREBALL_STAFF = Registry.register(
 			BuiltInRegistries.ITEM, STAFF_KEY,
-			new ElementalStaffItem(new Item.Properties().setId(STAFF_KEY).durability(250), new FireElement()));
+			new ElementalStaffItem(new Item.Properties().setId(STAFF_KEY).durability(250), FIRE, FIRE_SPELLS));
 
 	private ModItems() {}
 
