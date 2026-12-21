@@ -1,0 +1,38 @@
+{
+	"schemaVersion": 1,
+	"id": "blakseys-tools",
+	"version": "${version}",
+	"name": "Blaksey's Tools",
+	"description": "This is an example description! Tell everyone what your mod is about!",
+	"authors": [
+		"Me!"
+	],
+	"contact": {
+		"homepage": "https://fabricmc.net/",
+		"sources": "https://github.com/FabricMC/fabric-example-mod"
+	},
+	"license": "CC0-1.0",
+	"icon": "assets/blakseys-tools/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"blaksey.tools.BlakseySTools"
+		],
+		"client": [
+			"blaksey.tools.client.BlakseySToolsClient"
+		]
+	},
+	"mixins": [
+		"blakseys-tools.mixins.json",
+		{
+			"config": "blakseys-tools.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4.1",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
