@@ -1,5 +1,6 @@
 package blaksey.tools.item;
 
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -8,6 +9,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -25,9 +27,17 @@ public class FireballStaffItem extends Item {
 			SmallFireball fireball = new SmallFireball(serverLevel, player, direction);
 			// Keep the launch point close to the eyes so shots hit nearby walls.
 			fireball.setPos(player.getEyePosition().add(direction.scale(0.2)));
-			serverLevel.addFreshEntity(fireball);
+			if (!serverLevel.addFreshEntity(fireball)) {
+				return InteractionResult.FAIL;
+			}
 
-			player.getCooldowns().addCooldown(player.getItemInHand(hand), COOLDOWN_TICKS);
+			ItemStack staff = player.getItemInHand(hand);
+			player.getCooldowns().addCooldown(staff, COOLDOWN_TICKS);
+			staff.hurtAndBreak(1, player, hand);
+
+			Vec3 burst = player.getEyePosition().add(direction.scale(0.9));
+			serverLevel.sendParticles(ParticleTypes.FLAME, burst.x, burst.y, burst.z,
+					6, 0.12, 0.12, 0.12, 0.02);
 			serverLevel.playSound(null, player.getX(), player.getY(), player.getZ(),
 					SoundEvents.GHAST_SHOOT, SoundSource.PLAYERS, 1.0F, 1.0F);
 		}

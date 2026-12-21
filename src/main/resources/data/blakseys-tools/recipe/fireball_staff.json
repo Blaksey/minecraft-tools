@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  F",
+    " G ",
+    "B  "
+  ],
+  "key": {
+    "F": "minecraft:fire_charge",
+    "G": "minecraft:gold_ingot",
+    "B": "minecraft:blaze_rod"
+  },
+  "result": {
+    "id": "blakseys-tools:fireball_staff"
+  }
+}

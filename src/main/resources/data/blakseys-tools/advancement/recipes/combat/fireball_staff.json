@@ -1,0 +1,21 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_blaze_rod": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [{ "items": "minecraft:blaze_rod" }]
+      }
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "blakseys-tools:fireball_staff"
+      }
+    }
+  },
+  "requirements": [["has_blaze_rod", "has_the_recipe"]],
+  "rewards": {
+    "recipes": ["blakseys-tools:fireball_staff"]
+  }
+}
