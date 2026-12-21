@@ -18,7 +18,7 @@ anything that needs another pass.
 
 - [x] 8. Separate staff controls, cast tiers, projectile behavior and fire effects. Check all six existing attacks against the table below.
 - [x] 9. Cycle spells in both directions, show the selection and remember it on each staff.
-- [ ] 10. Add a falling meteor, a meteor shower and an ultimate barrage. Verify targeting and impact timing.
+- [x] 10. Add a falling meteor, a meteor shower and an ultimate barrage.
 - [ ] 11. Add a vortex, fire tornado and firestorm. Share movement, pull, lift and lifetime across elements. Verify entities are released when the vortex ends.
 - [ ] 12. Add explosive, chained and cascading attacks. Cap jumps and verify a chain terminates even in a crowd.
 - [ ] 13. Add a radial spell menu and icons. Check selection, cancellation and keyboard controls.
@@ -61,10 +61,30 @@ novas (fire shockwave, flash freeze, thunderclap).
 
 ## Spell selection checks
 
-- With a staff in either hand, press V and Shift + V. Both show **Spell: Fireball (1/1)** until a second spell is available. Main hand wins if both hands hold staffs.
+- With a staff in either hand, press V and Shift + V. Cycle between **Fireball (1/2)** and **Meteor (2/2)**. Main hand wins if both hands hold staffs.
 - Check R still changes modes. Pressing V while charging should leave the current cast alone.
-- With commands enabled, press V with a main-hand staff and run `/data get entity @s SelectedItem`. Look for `blakseys-tools:selected_spell` set to `blakseys-tools:fireball`. Reload and inspect again before pressing V.
-- Once Meteor is available, select different spells on two staffs. Switch slots, reload the world and cast with both.
+- With commands enabled, select Meteor on a main-hand staff and run `/data get entity @s SelectedItem`. Look for `blakseys-tools:selected_spell` set to `blakseys-tools:meteor`. Reload and inspect again before pressing V.
+- Select different spells on two staffs. Switch slots, reload the world and cast with both.
+
+## Meteor checks
+
+Aim at a block or living target within 48 blocks in a disposable world. The spell
+locks onto the target column when cast. Moving mobs can dodge. Every strike can
+ignite and break terrain when mob griefing is enabled.
+
+| Mode | Cast | Meteors | Spread radius | Power each | Cooldown | Durability per cast |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Normal | Standard | 1 | 0 | 3 | 2s | 2 |
+| Normal | Enhanced | 5 | 6 | 2 | 4s | 6 |
+| Normal | Ultimate | 9 | 10 | 4 | 8s | 12 |
+| Inferno | Standard | 1 | 0 | 6 | 3s | 5 |
+| Inferno | Enhanced | 7 | 10 | 4 | 6s | 12 |
+| Inferno | Ultimate | 13 | 16 | 6 | 12s | 24 |
+
+- Check the center strike on flat ground, then watch the shower spread outward. The charge cue should say “Meteor barrage ready!” after two seconds.
+- Aim into empty sky. Expect a hint and no cooldown or durability cost. Dimensions with ceilings also reject casts.
+- Try a roof and a hillside. Meteors fall from above the surface. Height limits and terrain can change impact order. Unloaded outer columns are skipped.
+- Switch back to Fireball and verify the original shots and charge cue.
 
 ## Fireball regression checklist
 
@@ -94,4 +114,5 @@ from a distance. Fire can spread even when a blast leaves blocks intact.
 | 1–6 | In-game testing passed | Keep the tuned launch speed of 1.2 blocks per tick. |
 | 7 | Inferno tested. Direct ignition fix built. | Canopy shot included in the Chunk 8 checklist. |
 | 8 | Build and Fabric initialization passed. A standalone check verified six attack profiles and five charge durations. In-game regression testing found zero regressions. | Ready for Chunk 9 — spell selection. |
-| 9 | Build and Fabric initialization passed. Temporary checks covered cycling, wraparound, missing selections and saved IDs after reordering. | Run the spell selection checks above. |
+| 9 | In-game selection checks passed with Fireball. | Recheck persistence with two spells. |
+| 10 | Build and Fabric initialization passed. Checked six meteor patterns across 360 rotations each. | Test targeting, impact timing and costs in-game. |

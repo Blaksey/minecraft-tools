@@ -2,6 +2,7 @@ package blaksey.tools.item;
 
 import blaksey.tools.BlakseySTools;
 import blaksey.tools.magic.element.FireElement;
+import blaksey.tools.magic.spell.MeteorSpell;
 import blaksey.tools.magic.spell.ProjectileSpell;
 import blaksey.tools.magic.spell.SpellBook;
 import java.util.List;
@@ -25,7 +26,8 @@ public final class ModItems {
 			ResourceKey.create(Registries.ITEM, BlakseySTools.id("fireball_staff"));
 	private static final FireElement FIRE = new FireElement();
 	private static final SpellBook FIRE_SPELLS = new SpellBook(List.of(
-			new SpellBook.Entry(BlakseySTools.id("fireball"), new ProjectileSpell(FIRE))
+			new SpellBook.Entry(BlakseySTools.id("fireball"), new ProjectileSpell(FIRE)),
+			new SpellBook.Entry(BlakseySTools.id("meteor"), new MeteorSpell(FIRE::createMeteor))
 	));
 	public static final Item FIREBALL_STAFF = Registry.register(
 			BuiltInRegistries.ITEM, STAFF_KEY,

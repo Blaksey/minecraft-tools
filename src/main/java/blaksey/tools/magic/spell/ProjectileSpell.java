@@ -10,6 +10,11 @@ import net.minecraft.world.phys.Vec3;
 
 public record ProjectileSpell(Element element) implements Spell {
 	@Override
+	public String readyMessage() {
+		return element.readyMessage();
+	}
+
+	@Override
 	public Optional<Cost> cast(ServerLevel level, Player player, CastTier tier, boolean empowered) {
 		Vec3 direction = player.getLookAngle();
 		Element.Shot shot = element.createShot(level, player, direction, tier, empowered);

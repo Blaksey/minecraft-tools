@@ -95,7 +95,7 @@ public class ElementalStaffItem extends Item {
 		// Minecraft decrements remaining immediately after this callback.
 		if (level instanceof ServerLevel server && user instanceof Player player
 				&& USE_DURATION - remaining + 1 == CastTier.CHARGE_TICKS) {
-			player.sendOverlayMessage(Component.translatable(element.readyMessage()));
+			player.sendOverlayMessage(Component.translatable(selectedSpell(stack).readyMessage()));
 			server.playSound(null, player.getX(), player.getY(), player.getZ(),
 					SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.7F, 1.3F);
 		}
@@ -115,11 +115,14 @@ public class ElementalStaffItem extends Item {
 		return element.model(true).equals(stack.get(DataComponents.ITEM_MODEL));
 	}
 
+	private Spell selectedSpell(ItemStack staff) {
+		int index = spells.selectedIndex(staff.get(ModItems.SELECTED_SPELL));
+		return spells.entries().get(index).spell();
+	}
+
 	private boolean cast(ServerLevel server, Player player, InteractionHand hand, CastTier tier) {
 		ItemStack staff = player.getItemInHand(hand);
-		int index = spells.selectedIndex(staff.get(ModItems.SELECTED_SPELL));
-		Spell spell = spells.entries().get(index).spell();
-		var cost = spell.cast(server, player, tier, isEmpowered(staff));
+		var cost = selectedSpell(staff).cast(server, player, tier, isEmpowered(staff));
 		if (cost.isEmpty()) {
 			return false;
 		}

@@ -43,16 +43,26 @@ public final class FireElement implements Element {
 		if (shot == FireShot.STANDARD) {
 			fireball = new SmallFireball(server, player, direction);
 		} else {
-			fireball = new LargeFireball(server, player, direction, shot.power);
-			fireball.addTag(EXPLOSIVE_SHOT_TAG);
-			if (inferno) {
-				fireball.addTag(INFERNO_SHOT_TAG);
-			}
-			if (shot.destructive) {
-				fireball.addTag(DESTRUCTIVE_SHOT_TAG);
-			}
+			fireball = largeFireball(server, player, direction, shot.power, inferno, shot.destructive);
 		}
 		return new Shot(fireball, inferno ? 2.5 : 1.2, new Spell.Cost(shot.cooldownTicks, shot.durabilityCost));
+	}
+
+	public LargeFireball createMeteor(ServerLevel server, Player player, Vec3 direction, int power, boolean inferno) {
+		return largeFireball(server, player, direction, power, inferno, true);
+	}
+
+	private LargeFireball largeFireball(ServerLevel server, Player player, Vec3 direction, int power,
+			boolean inferno, boolean destructive) {
+		LargeFireball fireball = new LargeFireball(server, player, direction, power);
+		fireball.addTag(EXPLOSIVE_SHOT_TAG);
+		if (inferno) {
+			fireball.addTag(INFERNO_SHOT_TAG);
+		}
+		if (destructive) {
+			fireball.addTag(DESTRUCTIVE_SHOT_TAG);
+		}
+		return fireball;
 	}
 
 	@Override
