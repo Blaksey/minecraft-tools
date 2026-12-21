@@ -1,14 +1,15 @@
 package blaksey.tools.item;
 
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 public class FireballStaffItem extends Item {
 	private static final int COOLDOWN_TICKS = 20;
@@ -20,10 +21,15 @@ public class FireballStaffItem extends Item {
 	@Override
 	public InteractionResult use(Level level, Player player, InteractionHand hand) {
 		if (level instanceof ServerLevel serverLevel) {
+			Vec3 direction = player.getLookAngle();
+			SmallFireball fireball = new SmallFireball(serverLevel, player, direction);
+			// Keep the launch point close to the eyes so shots hit nearby walls.
+			fireball.setPos(player.getEyePosition().add(direction.scale(0.2)));
+			serverLevel.addFreshEntity(fireball);
+
 			player.getCooldowns().addCooldown(player.getItemInHand(hand), COOLDOWN_TICKS);
 			serverLevel.playSound(null, player.getX(), player.getY(), player.getZ(),
 					SoundEvents.GHAST_SHOOT, SoundSource.PLAYERS, 1.0F, 1.0F);
-			player.sendOverlayMessage(Component.translatable("message.blakseys-tools.fireball_staff.cast"));
 		}
 
 		return InteractionResult.SUCCESS;
