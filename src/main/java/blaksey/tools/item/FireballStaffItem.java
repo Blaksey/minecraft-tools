@@ -15,6 +15,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class FireballStaffItem extends Item {
 	private static final int COOLDOWN_TICKS = 20;
+	private static final double LAUNCH_SPEED = 1.2; // Blocks per tick
 
 	public FireballStaffItem(Properties properties) {
 		super(properties);
@@ -25,6 +26,7 @@ public class FireballStaffItem extends Item {
 		if (level instanceof ServerLevel serverLevel) {
 			Vec3 direction = player.getLookAngle();
 			SmallFireball fireball = new SmallFireball(serverLevel, player, direction);
+			fireball.setDeltaMovement(direction.scale(LAUNCH_SPEED));
 			// Keep the launch point close to the eyes so shots hit nearby walls.
 			fireball.setPos(player.getEyePosition().add(direction.scale(0.2)));
 			if (!serverLevel.addFreshEntity(fireball)) {
