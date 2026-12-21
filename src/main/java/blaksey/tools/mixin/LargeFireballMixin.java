@@ -27,12 +27,13 @@ public abstract class LargeFireballMixin {
 
 		// Check exposure before the blast can remove cover.
 		Vec3 center = fireball.position();
+		boolean inferno = fireball.entityTags().contains(FireballStaffItem.INFERNO_SHOT_TAG);
 		double radius = explosionPower * 2.0;
 		for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, fireball.getBoundingBox().inflate(radius))) {
 			if (target.distanceToSqr(center) <= radius * radius && !target.isSpectator()
 					&& !target.fireImmune() && !target.isInWaterOrRain()
 					&& ServerExplosion.getSeenPercent(center, target) > 0) {
-				target.igniteForSeconds(4);
+				target.igniteForSeconds(inferno ? 12 : 4);
 			}
 		}
 

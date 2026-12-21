@@ -1,7 +1,11 @@
 package blaksey.tools;
 
+import blaksey.tools.item.FireballStaffItem;
 import blaksey.tools.item.ModItems;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.codec.StreamCodec;
 
 import net.minecraft.resources.Identifier;
 
@@ -19,6 +23,9 @@ public class BlakseySTools implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		ModItems.initialize();
+		PayloadTypeRegistry.serverboundPlay().register(ToggleStaffPayload.TYPE, StreamCodec.unit(new ToggleStaffPayload()));
+		ServerPlayNetworking.registerGlobalReceiver(ToggleStaffPayload.TYPE,
+				(payload, context) -> FireballStaffItem.toggleMode(context.player()));
 	}
 
 	public static Identifier id(String path) {

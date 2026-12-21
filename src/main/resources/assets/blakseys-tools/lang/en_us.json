@@ -1,4 +1,7 @@
 {
   "item.blakseys-tools.fireball_staff": "Fireball Staff",
+  "key.blakseys-tools.toggle_staff": "Toggle Fireball Staff mode",
+  "message.blakseys-tools.inferno": "Inferno mode enabled",
+  "message.blakseys-tools.normal": "Normal mode enabled",
   "message.blakseys-tools.destructive_ready": "Destructive fireball ready! Release to fire."
 }
