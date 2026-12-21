@@ -2,8 +2,12 @@ package blaksey.tools.mixin;
 
 import blaksey.tools.item.FireballStaffItem;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerExplosion;
+import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -21,9 +25,21 @@ public abstract class LargeFireballMixin {
 			return;
 		}
 
-		// Keep blast damage and knockback, but disable fire and block destruction.
+		// Check exposure before the blast can remove cover.
+		Vec3 center = fireball.position();
+		double radius = explosionPower * 2.0;
+		for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, fireball.getBoundingBox().inflate(radius))) {
+			if (target.distanceToSqr(center) <= radius * radius && !target.isSpectator()
+					&& !target.fireImmune() && !target.isInWaterOrRain()
+					&& ServerExplosion.getSeenPercent(center, target) > 0) {
+				target.igniteForSeconds(4);
+			}
+		}
+
+		boolean griefing = level.getGameRules().get(GameRules.MOB_GRIEFING);
+		boolean destructive = griefing && fireball.entityTags().contains(FireballStaffItem.DESTRUCTIVE_SHOT_TAG);
 		level.explode(fireball, fireball.getX(), fireball.getY(), fireball.getZ(),
-				explosionPower, false, Level.ExplosionInteraction.NONE);
+				explosionPower, griefing, destructive ? Level.ExplosionInteraction.MOB : Level.ExplosionInteraction.NONE);
 		info.cancel();
 	}
 }
