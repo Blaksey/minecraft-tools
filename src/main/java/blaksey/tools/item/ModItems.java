@@ -13,7 +13,7 @@ public final class ModItems {
 	private static final ResourceKey<Item> STAFF_KEY =
 			ResourceKey.create(Registries.ITEM, BlakseySTools.id("fireball_staff"));
 	public static final Item FIREBALL_STAFF = Registry.register(
-			BuiltInRegistries.ITEM, STAFF_KEY, new Item(new Item.Properties().setId(STAFF_KEY).stacksTo(1)));
+			BuiltInRegistries.ITEM, STAFF_KEY, new FireballStaffItem(new Item.Properties().setId(STAFF_KEY).stacksTo(1)));
 
 	private ModItems() {}
 
