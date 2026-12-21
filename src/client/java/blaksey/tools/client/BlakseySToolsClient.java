@@ -18,7 +18,7 @@ public class BlakseySToolsClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		ClientPlayNetworking.registerGlobalReceiver(FireBeamPayload.TYPE,
-				(frame, context) -> BeamPreview.draw(context.client(), frame));
+				(frame, context) -> BeamParticles.draw(context.client(), frame));
 		ClientPlayNetworking.registerGlobalReceiver(FireTornadoPayload.TYPE,
 				(frame, context) -> TornadoEmber.spawn(context.client(), frame));
 		KeyMapping toggle = KeyMappingHelper.registerKeyMapping(new KeyMapping(
@@ -31,6 +31,7 @@ public class BlakseySToolsClient implements ClientModInitializer {
 				"key.blakseys-tools.spell_wheel", InputConstants.KEY_G, KeyMapping.Category.GAMEPLAY),
 				KeyMappingContext.IN_GAME);
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
+			BeamSound.expire(client);
 			boolean holdingStaff = client.player != null
 					&& client.player.isHolding(stack -> stack.getItem() instanceof ElementalStaffItem);
 			while (toggle.consumeClick()) {

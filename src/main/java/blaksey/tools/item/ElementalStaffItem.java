@@ -1,9 +1,13 @@
 package blaksey.tools.item;
 
 import blaksey.tools.magic.CastTier;
+import blaksey.tools.magic.spell.BeamSpell;
 import blaksey.tools.magic.element.Element;
 import blaksey.tools.magic.spell.Spell;
 import blaksey.tools.magic.spell.SpellBook;
+import java.util.Collections;
+import java.util.Set;
+import java.util.WeakHashMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -23,6 +27,8 @@ public class ElementalStaffItem extends Item {
 	private static final int USE_DURATION = 72000;
 	private final Element element;
 	private final SpellBook spells;
+	// Server only. Latch the input at press time, even if sneak is released first.
+	private final Set<Player> charging = Collections.newSetFromMap(new WeakHashMap<>());
 
 	public ElementalStaffItem(Properties properties, Element element, SpellBook spells) {
 		super(properties);
@@ -68,6 +74,7 @@ public class ElementalStaffItem extends Item {
 	}
 
 	private static void applySelection(Player player, ItemStack staff, SpellBook book, int index) {
+		BeamSpell.stop(player);
 		var selected = book.entries().get(index);
 		staff.set(ModItems.SELECTED_SPELL, selected.id());
 		player.sendOverlayMessage(Component.translatable("message.blakseys-tools.spell_selected",
@@ -81,6 +88,7 @@ public class ElementalStaffItem extends Item {
 		}
 
 		// The model component persists on this staff and syncs to other clients.
+		BeamSpell.stop(player);
 		boolean enable = !item.isEmpowered(staff);
 		staff.set(DataComponents.ITEM_MODEL, item.element.model(enable));
 		player.sendOverlayMessage(Component.translatable(item.element.modeMessage(enable)));
@@ -88,6 +96,14 @@ public class ElementalStaffItem extends Item {
 
 	@Override
 	public InteractionResult use(Level level, Player player, InteractionHand hand) {
+		if (level instanceof ServerLevel) {
+			BeamSpell.stop(player);
+			if (player.isShiftKeyDown()) {
+				charging.add(player);
+			} else {
+				charging.remove(player);
+			}
+		}
 		if (player.isShiftKeyDown() || selectedSpell(player.getItemInHand(hand)) instanceof Spell.Continuous) {
 			player.startUsingItem(hand);
 			return InteractionResult.CONSUME;
@@ -118,11 +134,16 @@ public class ElementalStaffItem extends Item {
 		// Minecraft decrements remaining immediately after this callback.
 		int elapsed = USE_DURATION - remaining;
 		if (spell instanceof Spell.Continuous continuous) {
-			int durability = continuous.channel(server, player, elapsed, isEmpowered(stack));
-			if (durability > 0) {
-				stack.hurtAndBreak(durability, player, player.getUsedItemHand());
+			if (!charging.contains(player)) {
+				int durability = continuous.channel(server, player, elapsed, isEmpowered(stack));
+				if (durability > 0) {
+					stack.hurtAndBreak(durability, player, player.getUsedItemHand());
+				}
+				return;
 			}
-		} else if (spell instanceof Spell.Charged charged && elapsed + 1 == CastTier.CHARGE_TICKS) {
+			continuous.charge(server, player, elapsed, isEmpowered(stack));
+		}
+		if (spell instanceof Spell.Charged charged && elapsed + 1 == CastTier.CHARGE_TICKS) {
 			player.sendOverlayMessage(Component.translatable(charged.readyMessage()));
 			server.playSound(null, player.getX(), player.getY(), player.getZ(),
 					SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.7F, 1.3F);
@@ -135,11 +156,14 @@ public class ElementalStaffItem extends Item {
 			return false;
 		}
 
-		if (selectedSpell(stack) instanceof Spell.Continuous) {
+		if (!(level instanceof ServerLevel server)) {
+			return true;
+		}
+		if (!charging.remove(player)) {
 			return true;
 		}
 		CastTier tier = CastTier.onRelease(USE_DURATION - remaining);
-		return !(level instanceof ServerLevel server) || cast(server, player, player.getUsedItemHand(), tier);
+		return cast(server, player, player.getUsedItemHand(), tier);
 	}
 
 	private boolean isEmpowered(ItemStack stack) {

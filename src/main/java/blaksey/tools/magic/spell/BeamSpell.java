@@ -1,41 +1,118 @@
 package blaksey.tools.magic.spell;
 
+import blaksey.tools.magic.CastTier;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-public record BeamSpell(Effects effects) implements Spell.Continuous {
+public record BeamSpell(Effects effects) implements Spell.Continuous, Spell.Charged {
+	public record Profile(BeamShape shape, float damage, int durability, int duration, boolean piercing) {}
+
 	public interface Effects {
-		BeamShape shape(boolean empowered);
-		void hit(ServerLevel level, Player caster, LivingEntity target, boolean empowered);
-		void render(ServerLevel level, Vec3 origin, Vec3 end, BeamShape shape);
+		Profile profile(CastTier tier, boolean empowered);
+		void hit(ServerLevel level, Player caster, LivingEntity target, float damage, boolean empowered);
+		void charge(ServerLevel level, Player player, int elapsed, boolean empowered);
+		void render(ServerLevel level, Player caster, Vec3 origin, Vec3 end, BeamShape shape, CastTier tier, int age, boolean impact);
+	}
+
+	private record Sweep(BeamSpell spell, InteractionHand hand, ItemStack staff, Profile profile, long start) {
+		boolean expired(ServerLevel level, UUID id) {
+			long elapsed = level.getGameTime() - start;
+			if (elapsed < 0 || elapsed >= profile.duration() || !(level.getEntity(id) instanceof Player player)
+					|| !player.isAlive() || player.isSpectator() || staff.isEmpty() || player.getItemInHand(hand) != staff) {
+				return true;
+			}
+			if (elapsed > 0 && elapsed % 2 == 0) {
+				spell.emit(level, player, profile, CastTier.ULTIMATE, true, (int) elapsed);
+			}
+			return false;
+		}
+	}
+
+	private static final Map<ServerLevel, Map<UUID, Sweep>> SWEEPS = new HashMap<>();
+
+	public static void initialize() {
+		ServerTickEvents.END_LEVEL_TICK.register(level -> {
+			var active = SWEEPS.get(level);
+			if (active != null && level.tickRateManager().runsNormally()) {
+				active.entrySet().removeIf(entry -> entry.getValue().expired(level, entry.getKey()));
+				if (active.isEmpty()) {
+					SWEEPS.remove(level);
+				}
+			}
+		});
+		ServerLevelEvents.UNLOAD.register((server, level) -> SWEEPS.remove(level));
+	}
+
+	public static void stop(Player player) {
+		var active = SWEEPS.get(player.level());
+		if (active != null) {
+			active.remove(player.getUUID());
+		}
+	}
+
+	@Override
+	public String readyMessage() {
+		return "message.blakseys-tools.beam_ready";
+	}
+
+	@Override
+	public void charge(ServerLevel level, Player player, int elapsed, boolean empowered) {
+		effects.charge(level, player, elapsed, empowered);
+	}
+
+	@Override
+	public Optional<Cost> cast(ServerLevel level, Player player, CastTier tier, boolean empowered) {
+		Profile profile = effects.profile(tier, empowered);
+		emit(level, player, profile, tier, empowered, 0);
+		if (tier == CastTier.ULTIMATE && empowered && profile.duration() > 1) {
+			InteractionHand hand = player.getUsedItemHand();
+			SWEEPS.computeIfAbsent(level, key -> new HashMap<>()).put(player.getUUID(),
+					new Sweep(this, hand, player.getItemInHand(hand), profile, level.getGameTime()));
+		}
+		return Optional.of(new Cost(profile.durability()));
 	}
 
 	@Override
 	public int channel(ServerLevel level, Player player, int elapsedTicks, boolean empowered) {
-		// Sample aim at 10 Hz. Damage and durability both fall on sample ticks.
 		if (elapsedTicks % 2 != 0) {
 			return 0;
 		}
-		BeamShape shape = effects.shape(empowered);
-		Vec3 origin = player.getEyePosition();
-		Vec3 aim = origin.add(player.getLookAngle().scale(shape.range()));
-		Vec3 end = trace(level, player, origin, aim).getLocation();
-		boolean damageTick = elapsedTicks % 10 == 0;
-		if (shape.isRay() || damageTick) {
-			end = target(level, player, shape, origin, end, empowered, damageTick);
-		}
-		effects.render(level, origin, end, shape);
-		// Charge once at the start of each second, including short taps.
-		return elapsedTicks % 20 == 0 ? 1 : 0;
+		Profile profile = effects.profile(CastTier.STANDARD, empowered);
+		emit(level, player, profile, CastTier.STANDARD, empowered, elapsedTicks);
+		return elapsedTicks % 20 == 0 ? profile.durability() : 0;
 	}
 
-	private Vec3 target(ServerLevel level, Player caster, BeamShape shape, Vec3 origin, Vec3 end,
+	private void emit(ServerLevel level, Player player, Profile profile, CastTier tier, boolean empowered, int age) {
+		BeamShape shape = profile.shape();
+		Vec3 origin = player.getEyePosition();
+		Vec3 aim = origin.add(player.getLookAngle().scale(shape.range()));
+		BlockHitResult block = trace(level, player, origin, aim);
+		Vec3 end = block.getLocation();
+		boolean damageTick = age % 10 == 0;
+		if (!profile.piercing() || damageTick) {
+			end = target(level, player, profile, origin, end, empowered, damageTick);
+		}
+		boolean hit = block.getType() == HitResult.Type.BLOCK || !end.equals(block.getLocation());
+		effects.render(level, player, origin, end, shape, tier, age, hit);
+	}
+
+	private Vec3 target(ServerLevel level, Player caster, Profile profile, Vec3 origin, Vec3 end,
 			boolean empowered, boolean damageTick) {
+		BeamShape shape = profile.shape();
 		AABB area = new AABB(origin, end).inflate(shape.endRadius() + 0.01);
 		LivingEntity first = null;
 		Vec3 stop = end;
@@ -49,23 +126,22 @@ public record BeamSpell(Effects effects) implements Spell.Continuous {
 				continue;
 			}
 			Vec3 point = contact.get();
-			if (shape.isRay()) {
+			if (!profile.piercing()) {
 				if (origin.distanceToSqr(point) < origin.distanceToSqr(stop)) {
 					first = entity;
 					stop = point;
 				}
-			} else if (trace(level, caster, origin, point).getType() == HitResult.Type.MISS) {
-				// A clear center line doesn't guarantee an exposed target at the cone's edge.
-				effects.hit(level, caster, entity, empowered);
+			} else if (shape.isRay() || trace(level, caster, origin, point).getType() == HitResult.Type.MISS) {
+				effects.hit(level, caster, entity, profile.damage(), empowered);
 			}
 		}
 		if (first != null && damageTick) {
-			effects.hit(level, caster, first, empowered);
+			effects.hit(level, caster, first, profile.damage(), empowered);
 		}
 		return stop;
 	}
 
-	private static HitResult trace(ServerLevel level, Player player, Vec3 from, Vec3 to) {
+	private static BlockHitResult trace(ServerLevel level, Player player, Vec3 from, Vec3 to) {
 		return level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
 	}
 }

@@ -17,5 +17,6 @@ public interface Spell {
 
 	interface Continuous extends Spell {
 		int channel(ServerLevel level, Player player, int elapsedTicks, boolean empowered);
+		void charge(ServerLevel level, Player player, int elapsedTicks, boolean empowered);
 	}
 }

@@ -11,6 +11,7 @@
   "spell.blakseys-tools.tornado": "Tornado",
   "spell.blakseys-tools.chain": "Chain Explosion",
   "spell.blakseys-tools.beam": "Flame Beam",
+  "message.blakseys-tools.beam_ready": "Beam charged! Release to unleash.",
   "message.blakseys-tools.chain_ready": "Cascade ready! Release to fire.",
   "message.blakseys-tools.tornado_ready": "Firestorm ready! Release to cast.",
   "message.blakseys-tools.tornado_blocked": "Find open ground in front of you.",

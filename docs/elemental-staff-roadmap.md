@@ -26,7 +26,7 @@ anything that needs another pass.
 ## Phase 2 continued — Flame Beam
 
 - [x] 14. Add continuous casting as the fifth spell. Track the crosshair while held, stop on release, respect cover and apply damage at regular intervals. Provide simple particle feedback for both modes.
-- [ ] 15. Complete all six casts, including the wide burst, piercing attack and charged beams. Add sustained audio, converging charge particles, spiraling embers, impact sparks and a white-hot Solar Beam core.
+- [x] 15. Complete all six casts, including the wide burst, piercing attack and charged beams. Add sustained audio, converging charge particles, spiraling embers, impact sparks and a white-hot Solar Beam core.
 - [ ] 16. Add terrain carving to Solar Annihilation. Aim for a five-block-wide tunnel, preserve unbreakable blocks, respect mob griefing and limit work per tick. Test while sweeping the beam across a hillside.
 
 | Input | Normal | Inferno |
@@ -35,8 +35,7 @@ anything that needs another pass.
 | Sneak and tap | Wide, short-range fire burst | Piercing beam through multiple enemies |
 | Sneak and charge for two seconds | Large area blast | Solar Annihilation, a five-second sweeping ray |
 
-Standard casts ignite targets without breaking terrain. Plan surface ignition
-and limited normal blast destruction separately from the tunnel effect.
+Standard casts ignite targets without directly breaking terrain.
 Reuse the targeting and timing for freeze rays, electric arcs, pressure beams
 and disintegration beams. The completed fire staff will have 30 combinations.
 
@@ -73,8 +72,8 @@ Future spell ideas include novas (fire shockwave, flash freeze, thunderclap).
 | --- | --- | --- |
 | R | Toggle empowered mode (Inferno for fire) | Current |
 | Right-click | Standard cast, hold for Flame Beam | Current |
-| Sneak + release before the ready cue | Enhanced cast | First four spells |
-| Sneak + hold for 40 ticks, then release | Ultimate cast | First four spells |
+| Sneak + release before the ready cue | Enhanced cast | Current |
+| Sneak + hold for 40 ticks, then release | Ultimate cast | Current |
 | V / Shift + V | Next / previous spell | Current |
 | G | Open or dismiss the spell wheel | Current |
 
@@ -104,20 +103,29 @@ sector previews the spell named above the wheel.
 - With commands enabled, select Meteor on a main-hand staff and run `/data get entity @s SelectedItem`. Look for `blakseys-tools:selected_spell` set to `blakseys-tools:meteor`. Reload and inspect again before pressing V.
 - Select different spells on two staffs. Switch slots, reload the world and cast with both.
 
-## Flame Beam checks — Chunk 14
+## Flame Beam checks
 
 Select Flame Beam with G then 5. Hold right-click and move your aim. Release
-before using R to switch modes. Sneaking currently produces the same stream.
+before using R to switch modes. Sneak **before** pressing right-click to charge.
+Changing sneak while firing does not change the cast.
 
-| Mode | Range | Targets | Damage per half-second before defenses | Ignition |
+| Cast | Range | Targets | Damage per hit | Durability |
 | --- | ---: | --- | ---: | ---: |
-| Flamethrower | 12 blocks | Exposed targets in a cone up to 6 blocks wide | 3 | 3s |
-| Solar Beam | 48 blocks | First living target along the ray | 7 | 5s |
+| Normal hold | 12 | Cone up to 6 blocks wide | 3 | 1/s |
+| Normal sneak-tap | 8 | Wide burst, 10 blocks across | 8 | 3 |
+| Normal charged | 18 | Fire blast, 16 blocks across | 14 | 7 |
+| Inferno hold | 48 | First target | 7 | 1/s |
+| Inferno sneak-tap | 48 | Piercing shot | 14 | 5 |
+| Inferno charged | 48 | Solar Annihilation, piercing sweep for five seconds | 18 | 20 |
+
+Damage is before defenses. Sustained attacks pulse every half-second. Dry targets
+that take fire damage burn for three seconds in normal mode or five in Inferno.
 
 - Sweep across a group, then line up two mobs in Inferno. Check that the first shields the second.
-- Try solid cover and a mob just behind a wall at the cone edge. Neither mode should ignite or destroy blocks.
+- Test the two-second cue, charging particles, impact sparks and sustained audio. Compare a quick piercing shot to the standard ray.
+- Charge in Inferno and release. Sweep across several targets. Verify the effect stops after five seconds or when switching slots, changing spells or modes, or starting a new cast.
 - Release, swap slots and try the offhand. The stream should stop without firing a charged attack. Existing burns can continue.
-- In Survival, expect one durability point at the start of each second, including the first tick. Creative should preserve durability.
+- Standard streams cost one point at the start of each second in Survival. Enhanced and ultimate casts charge once on release. Creative preserves durability.
 - Switch back to another spell and check quick, enhanced and charged casts.
 
 ## Chain Explosion checks
@@ -218,4 +226,5 @@ from a distance. Fire can spread even when a blast leaves blocks intact.
 | 11 | First playtest found the spin hard to see. Replaced stationary flame clusters with orbiting embers and removed spell cooldowns across all three spells. Build and Fabric initialization passed. | Recheck rotation from the side, rapid casting, mob release and frame rate with overlapping funnels. |
 | 12 | Build and Fabric startup passed. Temporary checks covered all six chain profiles, loops, empty targets and crowds of 100. | Playtest alongside the spell wheel. |
 | 13 | Combined build and Fabric startup passed. Temporary layout checks matched drawn and clickable sectors at six sizes. | Verify in-game appearance, keyboard and mouse input, cancellation and saved selection. |
-| 14 | Temporary checks covered ray and cone geometry across 360 directions and five-sector wheel layout at six sizes. | Playtest tracking, cover, damage and durability before the visual and attack pass. |
+| 14 | Beam mechanics, range and continuous casting passed the playtest. | Preserve the tested standard casts. |
+| 15 | Build, six profile checks, charge boundary and 360-direction geometry checks passed. | Test the six attacks, cancellation, sound and particles in-game. |

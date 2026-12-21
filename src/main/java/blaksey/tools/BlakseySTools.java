@@ -2,6 +2,7 @@ package blaksey.tools;
 
 import blaksey.tools.item.ElementalStaffItem;
 import blaksey.tools.item.ModItems;
+import blaksey.tools.magic.spell.BeamSpell;
 import blaksey.tools.magic.spell.ChainSpell;
 import blaksey.tools.magic.spell.TornadoSpell;
 import net.fabricmc.api.ModInitializer;
@@ -26,6 +27,7 @@ public class BlakseySTools implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		ModItems.initialize();
+		BeamSpell.initialize();
 		TornadoSpell.initialize();
 		ChainSpell.initialize();
 		PayloadTypeRegistry.clientboundPlay().register(FireTornadoPayload.TYPE, FireTornadoPayload.CODEC);
