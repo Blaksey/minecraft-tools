@@ -2,6 +2,7 @@ package blaksey.tools;
 
 import blaksey.tools.item.ElementalStaffItem;
 import blaksey.tools.item.ModItems;
+import blaksey.tools.magic.spell.TornadoSpell;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -24,6 +25,7 @@ public class BlakseySTools implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		ModItems.initialize();
+		TornadoSpell.initialize();
 		PayloadTypeRegistry.serverboundPlay().register(CycleSpellPayload.TYPE,
 				ByteBufCodecs.BOOL.map(CycleSpellPayload::new, CycleSpellPayload::backwards));
 		ServerPlayNetworking.registerGlobalReceiver(CycleSpellPayload.TYPE,

@@ -2,9 +2,11 @@ package blaksey.tools.item;
 
 import blaksey.tools.BlakseySTools;
 import blaksey.tools.magic.element.FireElement;
+import blaksey.tools.magic.element.FireTornado;
 import blaksey.tools.magic.spell.MeteorSpell;
 import blaksey.tools.magic.spell.ProjectileSpell;
 import blaksey.tools.magic.spell.SpellBook;
+import blaksey.tools.magic.spell.TornadoSpell;
 import java.util.List;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Registry;
@@ -27,7 +29,8 @@ public final class ModItems {
 	private static final FireElement FIRE = new FireElement();
 	private static final SpellBook FIRE_SPELLS = new SpellBook(List.of(
 			new SpellBook.Entry(BlakseySTools.id("fireball"), new ProjectileSpell(FIRE)),
-			new SpellBook.Entry(BlakseySTools.id("meteor"), new MeteorSpell(FIRE::createMeteor))
+			new SpellBook.Entry(BlakseySTools.id("meteor"), new MeteorSpell(FIRE::createMeteor)),
+			new SpellBook.Entry(BlakseySTools.id("tornado"), new TornadoSpell(new FireTornado()))
 	));
 	public static final Item FIREBALL_STAFF = Registry.register(
 			BuiltInRegistries.ITEM, STAFF_KEY,

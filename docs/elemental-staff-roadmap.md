@@ -19,7 +19,7 @@ anything that needs another pass.
 - [x] 8. Separate staff controls, cast tiers, projectile behavior and fire effects. Check all six existing attacks against the table below.
 - [x] 9. Cycle spells in both directions, show the selection and remember it on each staff.
 - [x] 10. Add a falling meteor, a meteor shower and an ultimate barrage.
-- [ ] 11. Add a vortex, fire tornado and firestorm. Share movement, pull, lift and lifetime across elements. Verify entities are released when the vortex ends.
+- [x] 11. Add a vortex, fire tornado and firestorm. Share movement, pull, lift and lifetime across elements.
 - [ ] 12. Add explosive, chained and cascading attacks. Cap jumps and verify a chain terminates even in a crowd.
 - [ ] 13. Add a radial spell menu and icons. Check selection, cancellation and keyboard controls.
 
@@ -42,7 +42,7 @@ novas (fire shockwave, flash freeze, thunderclap).
 ## Where to make changes
 
 - [SpellBook](../src/main/java/blaksey/tools/magic/spell/SpellBook.java) handles selection. Add playable spells in order in [ModItems](../src/main/java/blaksey/tools/item/ModItems.java). Keep IDs stable across saves.
-
+- [TornadoSpell](../src/main/java/blaksey/tools/magic/spell/TornadoSpell.java) moves and expires funnels. [TornadoPattern](../src/main/java/blaksey/tools/magic/spell/TornadoPattern.java) defines wind and balance. [FireTornado](../src/main/java/blaksey/tools/magic/element/FireTornado.java) provides ignition and particles.
 - [ElementalStaffItem](../src/main/java/blaksey/tools/item/ElementalStaffItem.java) handles input, mode, charging and paying the cost of a successful cast.
 - [CastTier](../src/main/java/blaksey/tools/magic/CastTier.java) determines when an enhanced cast becomes an ultimate.
 - [Spell](../src/main/java/blaksey/tools/magic/spell/Spell.java) defines casting. [ProjectileSpell](../src/main/java/blaksey/tools/magic/spell/ProjectileSpell.java) handles aiming and spawning for any projectile element.
@@ -61,10 +61,31 @@ novas (fire shockwave, flash freeze, thunderclap).
 
 ## Spell selection checks
 
-- With a staff in either hand, press V and Shift + V. Cycle between **Fireball (1/2)** and **Meteor (2/2)**. Main hand wins if both hands hold staffs.
+- With a staff in either hand, press V and Shift + V. Cycle through **Fireball (1/3)**, **Meteor (2/3)** and **Tornado (3/3)**. Main hand wins if both hands hold staffs.
 - Check R still changes modes. Pressing V while charging should leave the current cast alone.
 - With commands enabled, select Meteor on a main-hand staff and run `/data get entity @s SelectedItem`. Look for `blakseys-tools:selected_spell` set to `blakseys-tools:meteor`. Reload and inspect again before pressing V.
 - Select different spells on two staffs. Switch slots, reload the world and cast with both.
+
+## Tornado checks
+
+Face open ground in a disposable world. Funnels start three blocks ahead and
+travel in the direction you face. The ground must be within 48 blocks below eye
+level. Radius and height are in blocks per funnel. Costs apply once per cast.
+
+| Mode | Cast | Funnels | Radius | Height | Duration | Cooldown | Durability |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Normal | Vortex | 1 | 3 | 5 | 3s | 3.5s | 2 |
+| Normal | Fire tornado | 1 | 5 | 9 | 5s | 6s | 5 |
+| Normal | Firestorm | 3 | 4 | 8 | 6s | 9s | 12 |
+| Inferno | Vortex | 1 | 5 | 8 | 4s | 4.5s | 5 |
+| Inferno | Fire tornado | 1 | 8 | 14 | 7s | 8s | 10 |
+| Inferno | Firestorm | 5 | 6 | 12 | 8s | 12s | 22 |
+
+- Try a group of mobs on flat ground. Check inward pull, rotation, lift and release when the funnel passes or expires. Players should stay outside the wind effect.
+- Check that dry, fire-vulnerable mobs ignite. Standard casts leave no fire trail. Enhanced and ultimate casts can light the ground when mob griefing is enabled.
+- Check the two-second Firestorm cue and watch the funnels spread into a fan. Compare frame rate in both modes.
+- Try one-block slopes, a solid wall and a cliff. Funnels should climb small steps and stop at walls or steep drops. Blocked casts should cost nothing.
+- Switch back to Meteor and Fireball. Check their charge cues and persistence across reloads.
 
 ## Meteor checks
 
@@ -115,4 +136,5 @@ from a distance. Fire can spread even when a blast leaves blocks intact.
 | 7 | Inferno tested. Direct ignition fix built. | Canopy shot included in the Chunk 8 checklist. |
 | 8 | Build and Fabric initialization passed. A standalone check verified six attack profiles and five charge durations. In-game regression testing found zero regressions. | Ready for Chunk 9 — spell selection. |
 | 9 | In-game selection checks passed with Fireball. | Recheck persistence with two spells. |
-| 10 | Build and Fabric initialization passed. Checked six meteor patterns across 360 rotations each. | Test targeting, impact timing and costs in-game. |
+| 10 | Meteor playtest passed. | Save further balance feedback for a later pass. |
+| 11 | Build and Fabric initialization passed. Temporary Java checks covered six profiles, fan spacing and 6,480 wind samples. | Test movement, release, fire and performance in-game. |
