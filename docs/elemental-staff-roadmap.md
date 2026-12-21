@@ -83,5 +83,5 @@ from a distance. Fire can spread even when a blast leaves blocks intact.
 | Chunk | Result | Follow-up |
 | --- | --- | --- |
 | 1–6 | In-game testing passed | Keep the tuned launch speed of 1.2 blocks per tick. |
-| 7 | Inferno tested. Direct ignition fix built. | Retest the canopy shot. |
-| 8 | Build and Fabric initialization passed. A standalone check verified six attack profiles and five charge durations. | Run the in-game checklist before starting spell selection. |
+| 7 | Inferno tested. Direct ignition fix built. | Canopy shot included in the Chunk 8 checklist. |
+| 8 | Build and Fabric initialization passed. A standalone check verified six attack profiles and five charge durations. In-game regression testing found zero regressions. | Ready for Chunk 9 — spell selection. |
