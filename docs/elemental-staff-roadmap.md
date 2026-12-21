@@ -23,14 +23,30 @@ anything that needs another pass.
 - [x] 12. Add explosive, chained and cascading attacks. Cap jumps and verify a chain terminates even in a crowd.
 - [x] 13. Add a radial spell menu and icons. Check selection, cancellation and keyboard controls.
 
+## Phase 2 continued — Flame Beam
+
+- [ ] 14. Add continuous casting as the fifth spell. Track the crosshair while held, stop on release, respect cover and apply damage at regular intervals. Test both modes with simple particle feedback.
+- [ ] 15. Complete all six casts, including the wide burst, piercing attack and charged beams. Add sustained audio, converging charge particles, spiraling embers, impact sparks and a white-hot Solar Beam core.
+- [ ] 16. Add terrain carving to Solar Annihilation. Aim for a five-block-wide tunnel, preserve unbreakable blocks, respect mob griefing and limit work per tick. Test while sweeping the beam across a hillside.
+
+| Input | Normal | Inferno |
+| --- | --- | --- |
+| Hold right-click | Flamethrower, a widening 12-block cone | Solar Beam, a concentrated 48-block ray |
+| Sneak and tap | Wide, short-range fire burst | Piercing beam through multiple enemies |
+| Sneak and charge for two seconds | Large area blast | Solar Annihilation, a five-second sweeping ray |
+
+Standard casts ignite targets without breaking terrain. Plan surface ignition
+and limited normal blast destruction separately from the tunnel effect.
+Reuse the targeting and timing for freeze rays, electric arcs, pressure beams
+and disintegration beams. The completed fire staff will have 30 combinations.
+
 ## Phase 3 — More elements
 
-- [ ] 14. Build a Frost Staff. Reuse the projectile and tornado spells with ice shards, slowing and freezing.
-- [ ] 15. Build a Storm Staff with lightning strikes, chaining and electric cyclones.
-- [ ] 16. Explore Tempest (wind and knockback), Nature (roots and terrain) and Void (gravity and implosion).
+- [ ] 17. Build a Frost Staff. Reuse the projectile and tornado spells with ice shards, slowing and freezing.
+- [ ] 18. Build a Storm Staff with lightning strikes, chaining and electric cyclones.
+- [ ] 19. Explore Tempest (wind and knockback), Nature (roots and terrain) and Void (gravity and implosion).
 
-Future spell ideas include beams (flamethrower, freeze ray, electric arc) and
-novas (fire shockwave, flash freeze, thunderclap).
+Future spell ideas include novas (fire shockwave, flash freeze, thunderclap).
 
 ## Phase 4 — Progression and customization
 
