@@ -1,6 +1,7 @@
 package blaksey.tools.client;
 
 import blaksey.tools.CycleSpellPayload;
+import blaksey.tools.FireTornadoPayload;
 import blaksey.tools.ToggleStaffPayload;
 import blaksey.tools.item.ElementalStaffItem;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -14,6 +15,8 @@ import net.minecraft.client.KeyMapping;
 public class BlakseySToolsClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
+		ClientPlayNetworking.registerGlobalReceiver(FireTornadoPayload.TYPE,
+				(frame, context) -> TornadoEmber.spawn(context.client(), frame));
 		KeyMapping toggle = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 				"key.blakseys-tools.toggle_staff", InputConstants.KEY_R, KeyMapping.Category.GAMEPLAY),
 				KeyMappingContext.IN_GAME);

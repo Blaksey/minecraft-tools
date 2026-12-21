@@ -25,7 +25,8 @@ public record TornadoSpell(Effects effects) implements Spell {
 	public interface Effects {
 		String readyMessage();
 		void affect(Mob mob, boolean empowered);
-		void tick(ServerLevel level, Vec3 base, double radius, int height, int age, CastTier tier, boolean empowered);
+		void tick(ServerLevel level, Vec3 base, Vec3 travel, double radius, int height, int age,
+				CastTier tier, boolean empowered);
 	}
 
 	// Only the server tick owns these short-lived funnels. Never retain entities or force chunks to load.
@@ -122,7 +123,7 @@ public record TornadoSpell(Effects effects) implements Spell {
 			}
 			base = floor.getLocation();
 			pullMobs(level);
-			effects.tick(level, base, pattern.radius(), pattern.height(), age, tier, empowered);
+			effects.tick(level, base, travel, pattern.radius(), pattern.height(), age, tier, empowered);
 			if (age % 32 == 0) {
 				level.playSound(null, base.x, base.y, base.z, SoundEvents.BREEZE_IDLE_AIR,
 						SoundSource.PLAYERS, 0.8F, empowered ? 0.7F : 1.0F);

@@ -1,7 +1,10 @@
 package blaksey.tools.magic.element;
 
+import blaksey.tools.FireTornadoPayload;
 import blaksey.tools.magic.CastTier;
 import blaksey.tools.magic.spell.TornadoSpell;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -24,7 +27,8 @@ public final class FireTornado implements TornadoSpell.Effects {
 	}
 
 	@Override
-	public void tick(ServerLevel level, Vec3 base, double radius, int height, int age, CastTier tier, boolean empowered) {
+	public void tick(ServerLevel level, Vec3 base, Vec3 travel, double radius, int height, int age,
+			CastTier tier, boolean empowered) {
 		if (tier != CastTier.STANDARD && age % (empowered ? 6 : 12) == 0
 				&& level.getGameRules().get(GameRules.MOB_GRIEFING)) {
 			BlockPos pos = BlockPos.containing(base.add(0, 0.01, 0));
@@ -36,17 +40,14 @@ public final class FireTornado implements TornadoSpell.Effects {
 			}
 		}
 
-		if (age % 2 != 0) {
+		if (age % 3 != 0) {
 			return;
 		}
-		// Two widening spirals with a rising phase trace the rotating funnel.
-		for (int i = 0; i < 20; i++) {
-			double fraction = (i / 2 + (age % 10) / 10.0) / 10.0;
-			double angle = age * 0.32 - fraction * Math.TAU + (i % 2) * Math.PI;
-			double width = radius * (0.12 + 0.65 * fraction * fraction);
-			Vec3 point = base.add(Math.cos(angle) * width, fraction * height, Math.sin(angle) * width);
-			level.sendParticles(ParticleTypes.FLAME, point.x, point.y, point.z,
-					empowered ? 3 : 2, 0.13, 0.18, 0.13, 0.015);
+		var frame = new FireTornadoPayload(base, travel, radius, height, age);
+		for (var player : PlayerLookup.around(level, base, 64)) {
+			if (ServerPlayNetworking.canSend(player, FireTornadoPayload.TYPE)) {
+				ServerPlayNetworking.send(player, frame);
+			}
 		}
 		level.sendParticles(ParticleTypes.LARGE_SMOKE, base.x, base.y + height, base.z,
 				5, radius * 0.35, 0.35, radius * 0.35, 0.04);

@@ -59,6 +59,9 @@ novas (fire shockwave, flash freeze, thunderclap).
 | Sneak + hold for 40 ticks, then release | Ultimate cast | Current |
 | V / Shift + V | Next / previous spell | Current |
 
+All staff spells can be recast without a spell cooldown. Ultimate casts still
+require a two-second charge. Each successful cast costs durability in Survival.
+
 ## Spell selection checks
 
 - With a staff in either hand, press V and Shift + V. Cycle through **Fireball (1/3)**, **Meteor (2/3)** and **Tornado (3/3)**. Main hand wins if both hands hold staffs.
@@ -81,6 +84,7 @@ level. Radius and height are in blocks per funnel. Costs apply once per cast.
 | Inferno | Fire tornado | 1 | 8 | 14 | 7s | 10 |
 | Inferno | Firestorm | 5 | 6 | 12 | 8s | 22 |
 
+- Watch a single funnel from the side. Follow a bright ember as it moves around the axis, rises and fades. [TornadoEmber](../src/client/java/blaksey/tools/client/TornadoEmber.java) controls the visual motion.
 - Try a group of mobs on flat ground. Check inward pull, rotation, lift and release when the funnel passes or expires. Players should stay outside the wind effect.
 - Check that dry, fire-vulnerable mobs ignite. Standard casts leave no fire trail. Enhanced and ultimate casts can light the ground when mob griefing is enabled.
 - Check the two-second Firestorm cue and watch the funnels spread into a fan. Compare frame rate in both modes.
@@ -137,4 +141,4 @@ from a distance. Fire can spread even when a blast leaves blocks intact.
 | 8 | Build and Fabric initialization passed. A standalone check verified six attack profiles and five charge durations. In-game regression testing found zero regressions. | Ready for Chunk 9 — spell selection. |
 | 9 | In-game selection checks passed with Fireball. | Recheck persistence with two spells. |
 | 10 | Meteor playtest passed. | Save further balance feedback for a later pass. |
-| 11 | Build and Fabric initialization passed. Temporary Java checks covered six profiles, fan spacing and 6,480 wind samples. | Test movement, release, fire and performance in-game. |
+| 11 | First playtest found the spin hard to see. Replaced stationary flame clusters with orbiting embers and removed spell cooldowns across all three spells. Build and Fabric initialization passed. | Recheck rotation from the side, rapid casting, mob release and frame rate with overlapping funnels. |
