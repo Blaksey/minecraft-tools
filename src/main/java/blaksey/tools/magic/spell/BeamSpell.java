@@ -25,6 +25,7 @@ public record BeamSpell(Effects effects) implements Spell.Continuous, Spell.Char
 		Profile profile(CastTier tier, boolean empowered);
 		void hit(ServerLevel level, Player caster, LivingEntity target, float damage, boolean empowered);
 		void charge(ServerLevel level, Player player, int elapsed, boolean empowered);
+		void impact(ServerLevel level, Player player, BlockHitResult hit, CastTier tier, boolean empowered, int age);
 		void render(ServerLevel level, Player caster, Vec3 origin, Vec3 end, BeamShape shape, CastTier tier, int age, boolean impact);
 	}
 
@@ -106,8 +107,12 @@ public record BeamSpell(Effects effects) implements Spell.Continuous, Spell.Char
 		if (!profile.piercing() || damageTick) {
 			end = target(level, player, profile, origin, end, empowered, damageTick);
 		}
-		boolean hit = block.getType() == HitResult.Type.BLOCK || !end.equals(block.getLocation());
-		effects.render(level, player, origin, end, shape, tier, age, hit);
+		boolean entityStoppedBeam = !end.equals(block.getLocation());
+		boolean hitBlock = block.getType() == HitResult.Type.BLOCK && !entityStoppedBeam;
+		if (hitBlock) {
+			effects.impact(level, player, block, tier, empowered, age);
+		}
+		effects.render(level, player, origin, end, shape, tier, age, hitBlock || entityStoppedBeam);
 	}
 
 	private Vec3 target(ServerLevel level, Player caster, Profile profile, Vec3 origin, Vec3 end,

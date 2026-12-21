@@ -14,6 +14,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 public final class FireBeam implements BeamSpell.Effects {
@@ -59,6 +60,11 @@ public final class FireBeam implements BeamSpell.Effects {
 			level.sendParticles(empowered ? ParticleTypes.END_ROD : ParticleTypes.FLAME,
 					focus.x, focus.y, focus.z, 2, 0.05, 0.05, 0.05, 0.01);
 		}
+	}
+
+	@Override
+	public void impact(ServerLevel level, Player player, BlockHitResult hit, CastTier tier, boolean empowered, int age) {
+		BeamTerrain.impact(level, player, hit, tier, empowered, age);
 	}
 
 	@Override

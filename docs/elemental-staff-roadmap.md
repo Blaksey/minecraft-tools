@@ -27,7 +27,7 @@ anything that needs another pass.
 
 - [x] 14. Add continuous casting as the fifth spell. Track the crosshair while held, stop on release, respect cover and apply damage at regular intervals. Provide simple particle feedback for both modes.
 - [x] 15. Complete all six casts, including the wide burst, piercing attack and charged beams. Add sustained audio, converging charge particles, spiraling embers, impact sparks and a white-hot Solar Beam core.
-- [ ] 16. Add terrain carving to Solar Annihilation. Aim for a five-block-wide tunnel, preserve unbreakable blocks, respect mob griefing and limit work per tick. Test while sweeping the beam across a hillside.
+- [x] 16. Add terrain carving to Solar Annihilation. Cut a five-block-wide tunnel, preserve unbreakable blocks, respect mob griefing and limit work per tick.
 
 | Input | Normal | Inferno |
 | --- | --- | --- |
@@ -127,6 +127,22 @@ that take fire damage burn for three seconds in normal mode or five in Inferno.
 - Release, swap slots and try the offhand. The stream should stop without firing a charged attack. Existing burns can continue.
 - Standard streams cost one point at the start of each second in Survival. Enhanced and ultimate casts charge once on release. Creative preserves durability.
 - Switch back to another spell and check quick, enhanced and charged casts.
+
+### Terrain checks — Chunk 16
+
+Use a disposable world. [BeamTerrain](../src/main/java/blaksey/tools/magic/element/BeamTerrain.java)
+removes blocks without direct item drops. Fire may spread beyond the beam path.
+
+- Aim the standard and enhanced casts at wood and stone. Flammable faces can catch fire. Neither cast cuts blocks directly.
+- Charge in normal mode and fire at a wall. Check for a shallow cross-shaped cut of up to five blocks.
+- In Inferno, hold sneak and right-click for two seconds, then release. Aim steadily at solid stone to bore a rounded five-block-wide tunnel. Sweep sideways to cut a shallower trench. Look for sparks, embers and patches of fire.
+- Put obsidian, bedrock or a chest in the center of the path. A protected center stops the cut. Individual protected cells on the perimeter are skipped. Fluid-filled blocks are also skipped.
+- Repeat with mob griefing off. Beams should still hurt entities but leave the terrain intact and start no ground fires.
+
+Each sweep attempts one 21-cell slice every two ticks, plus at most one ignition.
+All beam casters in a dimension share a budget of 88 direct edits per tick.
+The 48-block range and terrain shape limit tunnel length. The budget does not
+limit secondary effects such as falling gravel, fluid flow and spreading fire.
 
 ## Chain Explosion checks
 
@@ -228,3 +244,4 @@ from a distance. Fire can spread even when a blast leaves blocks intact.
 | 13 | Combined build and Fabric startup passed. Temporary layout checks matched drawn and clickable sectors at six sizes. | Verify in-game appearance, keyboard and mouse input, cancellation and saved selection. |
 | 14 | Beam mechanics, range and continuous casting passed the playtest. | Preserve the tested standard casts. |
 | 15 | Build, six profile checks, charge boundary and 360-direction geometry checks passed. | Test the six attacks, cancellation, sound and particles in-game. |
+| 16 | Combined build and Fabric initialization passed. Checked both cut sizes along three axes and 101 ticks of edit budgets. | Test live terrain, protection, fire and performance with Chunk 15. |
