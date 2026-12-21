@@ -52,7 +52,7 @@ public final class FireElement implements Element {
 		return largeFireball(server, player, direction, power, inferno, true);
 	}
 
-	private LargeFireball largeFireball(ServerLevel server, Player player, Vec3 direction, int power,
+	public LargeFireball largeFireball(ServerLevel server, Player player, Vec3 direction, int power,
 			boolean inferno, boolean destructive) {
 		LargeFireball fireball = new LargeFireball(server, player, direction, power);
 		fireball.addTag(EXPLOSIVE_SHOT_TAG);

@@ -3,6 +3,7 @@ package blaksey.tools.item;
 import blaksey.tools.BlakseySTools;
 import blaksey.tools.magic.element.FireElement;
 import blaksey.tools.magic.element.FireTornado;
+import blaksey.tools.magic.spell.ChainSpell;
 import blaksey.tools.magic.spell.MeteorSpell;
 import blaksey.tools.magic.spell.ProjectileSpell;
 import blaksey.tools.magic.spell.SpellBook;
@@ -30,7 +31,8 @@ public final class ModItems {
 	private static final SpellBook FIRE_SPELLS = new SpellBook(List.of(
 			new SpellBook.Entry(BlakseySTools.id("fireball"), new ProjectileSpell(FIRE)),
 			new SpellBook.Entry(BlakseySTools.id("meteor"), new MeteorSpell(FIRE::createMeteor)),
-			new SpellBook.Entry(BlakseySTools.id("tornado"), new TornadoSpell(new FireTornado()))
+			new SpellBook.Entry(BlakseySTools.id("tornado"), new TornadoSpell(new FireTornado())),
+			new SpellBook.Entry(BlakseySTools.id("chain"), new ChainSpell(FIRE))
 	));
 	public static final Item FIREBALL_STAFF = Registry.register(
 			BuiltInRegistries.ITEM, STAFF_KEY,

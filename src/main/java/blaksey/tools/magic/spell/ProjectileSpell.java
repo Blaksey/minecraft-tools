@@ -18,6 +18,11 @@ public record ProjectileSpell(Element element) implements Spell {
 	public Optional<Cost> cast(ServerLevel level, Player player, CastTier tier, boolean empowered) {
 		Vec3 direction = player.getLookAngle();
 		Element.Shot shot = element.createShot(level, player, direction, tier, empowered);
+		return launch(level, player, tier, empowered, element, shot, direction);
+	}
+
+	static Optional<Cost> launch(ServerLevel level, Player player, CastTier tier, boolean empowered,
+			Element element, Element.Shot shot, Vec3 direction) {
 		Projectile projectile = shot.projectile();
 		projectile.setDeltaMovement(direction.scale(shot.speed()));
 		// Keep the launch point close to the eyes so shots hit nearby walls.

@@ -2,6 +2,7 @@ package blaksey.tools.mixin;
 
 import blaksey.tools.magic.element.FireElement;
 import blaksey.tools.magic.element.FireImpact;
+import blaksey.tools.magic.spell.ChainSpell;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
 import net.minecraft.world.phys.HitResult;
@@ -14,6 +15,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(LargeFireball.class)
 public abstract class LargeFireballMixin {
 	@Shadow private int explosionPower;
+
+	@Inject(method = "onHit", at = @At("HEAD"))
+	private void blakseysTools$markChainTargets(HitResult hit, CallbackInfo info) {
+		LargeFireball fireball = (LargeFireball) (Object) this;
+		if (fireball.level() instanceof ServerLevel level && fireball.entityTags().contains(ChainSpell.TAG)) {
+			ChainSpell.onImpact(level, fireball, hit);
+		}
+	}
 
 	@Inject(method = "onHit", at = @At("RETURN"))
 	private void blakseysTools$igniteSplashImpact(HitResult hit, CallbackInfo info) {

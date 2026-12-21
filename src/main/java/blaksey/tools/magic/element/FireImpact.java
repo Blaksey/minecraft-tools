@@ -2,6 +2,7 @@ package blaksey.tools.magic.element;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
 import net.minecraft.world.level.Level;
@@ -9,6 +10,7 @@ import net.minecraft.world.level.ServerExplosion;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -35,11 +37,17 @@ public final class FireImpact {
 	}
 
 	public static void explode(ServerLevel level, LargeFireball fireball, int explosionPower) {
+		explode(level, fireball, fireball.position(), explosionPower,
+				fireball.entityTags().contains(FireElement.INFERNO_SHOT_TAG),
+				fireball.entityTags().contains(FireElement.DESTRUCTIVE_SHOT_TAG));
+	}
+
+	public static void explode(ServerLevel level, Entity source, Vec3 center, int explosionPower,
+			boolean inferno, boolean destructive) {
 		// Check exposure before the blast can remove cover.
-		Vec3 center = fireball.position();
-		boolean inferno = fireball.entityTags().contains(FireElement.INFERNO_SHOT_TAG);
 		double radius = explosionPower * 2.0;
-		for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, fireball.getBoundingBox().inflate(radius))) {
+		AABB area = AABB.ofSize(center, radius * 2, radius * 2, radius * 2);
+		for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, area)) {
 			if (target.distanceToSqr(center) <= radius * radius && !target.isSpectator()
 					&& !target.fireImmune() && !target.isInWaterOrRain()
 					&& ServerExplosion.getSeenPercent(center, target) > 0) {
@@ -48,8 +56,7 @@ public final class FireImpact {
 		}
 
 		boolean griefing = level.getGameRules().get(GameRules.MOB_GRIEFING);
-		boolean destructive = griefing && fireball.entityTags().contains(FireElement.DESTRUCTIVE_SHOT_TAG);
-		level.explode(fireball, fireball.getX(), fireball.getY(), fireball.getZ(),
-				explosionPower, griefing, destructive ? Level.ExplosionInteraction.MOB : Level.ExplosionInteraction.NONE);
+		level.explode(source, center.x, center.y, center.z, explosionPower, griefing,
+				griefing && destructive ? Level.ExplosionInteraction.MOB : Level.ExplosionInteraction.NONE);
 	}
 }

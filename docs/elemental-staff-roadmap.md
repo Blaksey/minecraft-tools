@@ -20,7 +20,7 @@ anything that needs another pass.
 - [x] 9. Cycle spells in both directions, show the selection and remember it on each staff.
 - [x] 10. Add a falling meteor, a meteor shower and an ultimate barrage.
 - [x] 11. Add a vortex, fire tornado and firestorm. Share movement, pull, lift and lifetime across elements.
-- [ ] 12. Add explosive, chained and cascading attacks. Cap jumps and verify a chain terminates even in a crowd.
+- [x] 12. Add explosive, chained and cascading attacks. Cap jumps and verify a chain terminates even in a crowd.
 - [ ] 13. Add a radial spell menu and icons. Check selection, cancellation and keyboard controls.
 
 ## Phase 3 — More elements
@@ -64,12 +64,35 @@ require a two-second charge. Each successful cast costs durability in Survival.
 
 ## Spell selection checks
 
-- With a staff in either hand, press V and Shift + V. Cycle through **Fireball (1/3)**, **Meteor (2/3)** and **Tornado (3/3)**. Main hand wins if both hands hold staffs.
+- With a staff in either hand, press V and Shift + V. Cycle through Fireball, Meteor, Tornado and Chain Explosion. Main hand wins if both hands hold staffs.
 - Check R still changes modes. Pressing V while charging should leave the current cast alone.
 - With commands enabled, select Meteor on a main-hand staff and run `/data get entity @s SelectedItem`. Look for `blakseys-tools:selected_spell` set to `blakseys-tools:meteor`. Reload and inspect again before pressing V.
 - Select different spells on two staffs. Switch slots, reload the world and cast with both.
 
+## Chain Explosion checks
+
+Fire into a line of mobs spaced about five blocks apart, then try a crowd.
+The first hit marks visible mobs at their current positions. Sparks travel
+between marks every five ticks. Each mob can be marked once per cast. Players
+are excluded from selection but can still take blast damage.
+
+| Mode | Cast | Extra blasts (max) | Branches per hit | Reach per jump | Power | Durability |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Normal | Standard | 2 | 1 | 7 | 2 | 2 |
+| Normal | Enhanced | 5 | 1 | 9 | 2 | 5 |
+| Normal | Cascade | 10 | 2 | 10 | 3 | 10 |
+| Inferno | Standard | 4 | 1 | 10 | 3 | 4 |
+| Inferno | Enhanced | 9 | 1 | 12 | 4 | 9 |
+| Inferno | Cascade | 18 | 3 | 14 | 5 | 20 |
+
+- Fire at empty ground. Expect one impact and no jumps. Try a wall between groups.
+- Charge for two seconds and check for the Cascade cue and branching bursts.
+- Only Cascade directly breaks blocks. Ground fire and destruction require mob griefing.
+- Repeat casts without a cooldown. Confirm each cast costs durability once and all chains end.
+
 ## Tornado checks
+
+Future polish: add more overlapping swirls for a fuller funnel. The rotating embers improved readability.
 
 Face open ground in a disposable world. Funnels start three blocks ahead and
 travel in the direction you face. The ground must be within 48 blocks below eye
@@ -142,3 +165,4 @@ from a distance. Fire can spread even when a blast leaves blocks intact.
 | 9 | In-game selection checks passed with Fireball. | Recheck persistence with two spells. |
 | 10 | Meteor playtest passed. | Save further balance feedback for a later pass. |
 | 11 | First playtest found the spin hard to see. Replaced stationary flame clusters with orbiting embers and removed spell cooldowns across all three spells. Build and Fabric initialization passed. | Recheck rotation from the side, rapid casting, mob release and frame rate with overlapping funnels. |
+| 12 | Build and Fabric startup passed. Temporary checks covered all six chain profiles, loops, empty targets and crowds of 100. | Playtest alongside the spell wheel. |
