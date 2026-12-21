@@ -6,7 +6,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 
 public interface Spell {
-	record Cost(int cooldownTicks, int durability) {}
+	record Cost(int durability) {}
 
 	String readyMessage();
 

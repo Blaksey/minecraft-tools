@@ -55,7 +55,7 @@ public record MeteorSpell(Factory factory) implements Spell {
 		level.sendParticles(ParticleTypes.FLAME, mark.x, mark.y + 0.5, mark.z, 30, 0.6, 0.2, 0.6, 0.04);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(),
 				SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 1.0F, empowered ? 0.5F : 0.8F);
-		return Optional.of(new Cost(pattern.cooldownTicks(), pattern.durability()));
+		return Optional.of(new Cost(pattern.durability()));
 	}
 
 	private static Optional<Vec3> findTarget(Player player) {

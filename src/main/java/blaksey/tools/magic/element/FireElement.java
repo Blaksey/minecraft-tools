@@ -45,7 +45,7 @@ public final class FireElement implements Element {
 		} else {
 			fireball = largeFireball(server, player, direction, shot.power, inferno, shot.destructive);
 		}
-		return new Shot(fireball, inferno ? 2.5 : 1.2, new Spell.Cost(shot.cooldownTicks, shot.durabilityCost));
+		return new Shot(fireball, inferno ? 2.5 : 1.2, new Spell.Cost(shot.durabilityCost));
 	}
 
 	public LargeFireball createMeteor(ServerLevel server, Player player, Vec3 direction, int power, boolean inferno) {

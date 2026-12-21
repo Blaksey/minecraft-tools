@@ -3,21 +3,19 @@ package blaksey.tools.magic.element;
 import blaksey.tools.magic.CastTier;
 
 public enum FireShot {
-	STANDARD(0, 20, 1, false),
-	EXPLOSIVE(2, 60, 3, false),
-	DESTRUCTIVE(3, 100, 5, true),
-	FIRE_SPLASH(5, 30, 3, false),
-	CRATER(8, 80, 8, true),
-	CATACLYSM(16, 160, 16, true);
+	STANDARD(0, 1, false),
+	EXPLOSIVE(2, 3, false),
+	DESTRUCTIVE(3, 5, true),
+	FIRE_SPLASH(5, 3, false),
+	CRATER(8, 8, true),
+	CATACLYSM(16, 16, true);
 
 	final int power;
-	final int cooldownTicks;
 	final int durabilityCost;
 	final boolean destructive;
 
-	FireShot(int power, int cooldownTicks, int durabilityCost, boolean destructive) {
+	FireShot(int power, int durabilityCost, boolean destructive) {
 		this.power = power;
-		this.cooldownTicks = cooldownTicks;
 		this.durabilityCost = durabilityCost;
 		this.destructive = destructive;
 	}

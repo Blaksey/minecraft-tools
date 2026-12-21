@@ -2,12 +2,12 @@ package blaksey.tools.magic.spell;
 
 import blaksey.tools.magic.CastTier;
 
-record MeteorPattern(int count, int radius, int power, int cooldownTicks, int durability) {
+record MeteorPattern(int count, int radius, int power, int durability) {
 	static MeteorPattern select(CastTier tier, boolean inferno) {
 		return switch (tier) {
-			case STANDARD -> inferno ? new MeteorPattern(1, 0, 6, 60, 5) : new MeteorPattern(1, 0, 3, 40, 2);
-			case ENHANCED -> inferno ? new MeteorPattern(7, 10, 4, 120, 12) : new MeteorPattern(5, 6, 2, 80, 6);
-			case ULTIMATE -> inferno ? new MeteorPattern(13, 16, 6, 240, 24) : new MeteorPattern(9, 10, 4, 160, 12);
+			case STANDARD -> inferno ? new MeteorPattern(1, 0, 6, 5) : new MeteorPattern(1, 0, 3, 2);
+			case ENHANCED -> inferno ? new MeteorPattern(7, 10, 4, 12) : new MeteorPattern(5, 6, 2, 6);
+			case ULTIMATE -> inferno ? new MeteorPattern(13, 16, 6, 24) : new MeteorPattern(9, 10, 4, 12);
 		};
 	}
 

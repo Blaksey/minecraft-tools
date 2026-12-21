@@ -70,7 +70,7 @@ public record TornadoSpell(Effects effects) implements Spell {
 		}
 		level.playSound(null, player.getX(), player.getY(), player.getZ(),
 				SoundEvents.WIND_CHARGE_THROW.value(), SoundSource.PLAYERS, 1.0F, empowered ? 0.55F : 0.85F);
-		return Optional.of(new Cost(pattern.cooldownTicks(), pattern.durability()));
+		return Optional.of(new Cost(pattern.durability()));
 	}
 
 	private static Optional<Cost> blockedCast(Player player) {

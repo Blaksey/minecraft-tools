@@ -126,7 +126,6 @@ public class ElementalStaffItem extends Item {
 		if (cost.isEmpty()) {
 			return false;
 		}
-		player.getCooldowns().addCooldown(staff, cost.get().cooldownTicks());
 		staff.hurtAndBreak(cost.get().durability(), player, hand);
 		return true;
 	}

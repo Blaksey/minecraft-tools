@@ -7,7 +7,7 @@ anything that needs another pass.
 ## Phase 1 — Fireball Staff
 
 - [x] 1. Register the staff and add it to the Combat tab.
-- [x] 2. Add right-click feedback and cooldowns.
+- [x] 2. Add right-click feedback. Spell cooldowns were removed after Chunk 11.
 - [x] 3. Launch player-owned fireballs along the crosshair.
 - [x] 4. Add artwork, casting particles, durability and crafting.
 - [x] 5. Add explosive attacks.
@@ -72,14 +72,14 @@ Face open ground in a disposable world. Funnels start three blocks ahead and
 travel in the direction you face. The ground must be within 48 blocks below eye
 level. Radius and height are in blocks per funnel. Costs apply once per cast.
 
-| Mode | Cast | Funnels | Radius | Height | Duration | Cooldown | Durability |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Normal | Vortex | 1 | 3 | 5 | 3s | 3.5s | 2 |
-| Normal | Fire tornado | 1 | 5 | 9 | 5s | 6s | 5 |
-| Normal | Firestorm | 3 | 4 | 8 | 6s | 9s | 12 |
-| Inferno | Vortex | 1 | 5 | 8 | 4s | 4.5s | 5 |
-| Inferno | Fire tornado | 1 | 8 | 14 | 7s | 8s | 10 |
-| Inferno | Firestorm | 5 | 6 | 12 | 8s | 12s | 22 |
+| Mode | Cast | Funnels | Radius | Height | Duration | Durability |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Normal | Vortex | 1 | 3 | 5 | 3s | 2 |
+| Normal | Fire tornado | 1 | 5 | 9 | 5s | 5 |
+| Normal | Firestorm | 3 | 4 | 8 | 6s | 12 |
+| Inferno | Vortex | 1 | 5 | 8 | 4s | 5 |
+| Inferno | Fire tornado | 1 | 8 | 14 | 7s | 10 |
+| Inferno | Firestorm | 5 | 6 | 12 | 8s | 22 |
 
 - Try a group of mobs on flat ground. Check inward pull, rotation, lift and release when the funnel passes or expires. Players should stay outside the wind effect.
 - Check that dry, fire-vulnerable mobs ignite. Standard casts leave no fire trail. Enhanced and ultimate casts can light the ground when mob griefing is enabled.
@@ -93,17 +93,17 @@ Aim at a block or living target within 48 blocks in a disposable world. The spel
 locks onto the target column when cast. Moving mobs can dodge. Every strike can
 ignite and break terrain when mob griefing is enabled.
 
-| Mode | Cast | Meteors | Spread radius | Power each | Cooldown | Durability per cast |
-| --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Normal | Standard | 1 | 0 | 3 | 2s | 2 |
-| Normal | Enhanced | 5 | 6 | 2 | 4s | 6 |
-| Normal | Ultimate | 9 | 10 | 4 | 8s | 12 |
-| Inferno | Standard | 1 | 0 | 6 | 3s | 5 |
-| Inferno | Enhanced | 7 | 10 | 4 | 6s | 12 |
-| Inferno | Ultimate | 13 | 16 | 6 | 12s | 24 |
+| Mode | Cast | Meteors | Spread radius | Power each | Durability per cast |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Normal | Standard | 1 | 0 | 3 | 2 |
+| Normal | Enhanced | 5 | 6 | 2 | 6 |
+| Normal | Ultimate | 9 | 10 | 4 | 12 |
+| Inferno | Standard | 1 | 0 | 6 | 5 |
+| Inferno | Enhanced | 7 | 10 | 4 | 12 |
+| Inferno | Ultimate | 13 | 16 | 6 | 24 |
 
 - Check the center strike on flat ground, then watch the shower spread outward. The charge cue should say “Meteor barrage ready!” after two seconds.
-- Aim into empty sky. Expect a hint and no cooldown or durability cost. Dimensions with ceilings also reject casts.
+- Aim into empty sky. Expect a hint and no durability cost. Dimensions with ceilings also reject casts.
 - Try a roof and a hillside. Meteors fall from above the surface. Height limits and terrain can change impact order. Unloaded outer columns are skipped.
 - Switch back to Fireball and verify the original shots and charge cue.
 
@@ -113,14 +113,14 @@ Run `./gradlew.bat runClient` from PowerShell. Test away from builds in a dispos
 world with mob griefing enabled. Check costs in Survival and test large blasts
 from a distance. Fire can spread even when a blast leaves blocks intact.
 
-| Mode | Tier | Attack | Power | Cooldown (ticks) | Durability | Breaks blocks directly |
-| --- | --- | --- | ---: | ---: | ---: | --- |
-| Normal | Standard | Small fireball | 0 | 20 | 1 | No |
-| Normal | Enhanced | Explosive | 2 | 60 | 3 | No |
-| Normal | Ultimate | Destructive | 3 | 100 | 5 | Yes |
-| Inferno | Standard | Fire Splash | 5 | 30 | 3 | No |
-| Inferno | Enhanced | Crater | 8 | 80 | 8 | Yes |
-| Inferno | Ultimate | Cataclysm | 16 | 160 | 16 | Yes |
+| Mode | Tier | Attack | Power | Durability | Breaks blocks directly |
+| --- | --- | --- | ---: | ---: | --- |
+| Normal | Standard | Small fireball | 0 | 1 | No |
+| Normal | Enhanced | Explosive | 2 | 3 | No |
+| Normal | Ultimate | Destructive | 3 | 5 | Yes |
+| Inferno | Standard | Fire Splash | 5 | 3 | No |
+| Inferno | Enhanced | Crater | 8 | 8 | Yes |
+| Inferno | Ultimate | Cataclysm | 16 | 16 | Yes |
 
 - Check old and freshly crafted staffs, both hands, the crimson tint and mode persistence.
 - Check the ready cue at two seconds and one projectile per release.
