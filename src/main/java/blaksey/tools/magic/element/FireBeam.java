@@ -18,6 +18,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 public final class FireBeam implements BeamSpell.Effects {
+	public static final BeamSpell SPELL = new BeamSpell(new FireBeam());
+
 	// Range and cone radius, damage per pulse, durability, release duration, piercing.
 	private static final Profile FLAMETHROWER = new Profile(new BeamShape(12, 3), 3, 1, 0, true);
 	private static final Profile BURST = new Profile(new BeamShape(8, 5), 8, 3, 1, true);
@@ -36,7 +38,7 @@ public final class FireBeam implements BeamSpell.Effects {
 	}
 
 	@Override
-	public void hit(ServerLevel level, Player caster, LivingEntity target, float damage, boolean empowered) {
+	public void hit(ServerLevel level, LivingEntity caster, LivingEntity target, float damage, boolean empowered) {
 		if (target.fireImmune()) {
 			return;
 		}
@@ -69,12 +71,12 @@ public final class FireBeam implements BeamSpell.Effects {
 	}
 
 	@Override
-	public void render(ServerLevel level, Player caster, Vec3 origin, Vec3 end, BeamShape shape,
+	public void render(ServerLevel level, LivingEntity caster, Vec3 origin, Vec3 end, BeamShape shape,
 			CastTier tier, int age, boolean impact) {
 		if (age == 0) {
 			level.playSound(null, origin.x, origin.y, origin.z,
 					tier == CastTier.ULTIMATE ? SoundEvents.ENDER_DRAGON_SHOOT : SoundEvents.FIRECHARGE_USE,
-					SoundSource.PLAYERS, 0.75F, shape.isRay() ? 1.3F : 0.8F);
+					caster.getSoundSource(), 0.75F, shape.isRay() ? 1.3F : 0.8F);
 		}
 		var frame = new FireBeamPayload(origin, end, shape.radiusAt(origin.distanceTo(end)),
 				tier.ordinal(), impact, caster.getId());

@@ -23,10 +23,10 @@ public record BeamSpell(Effects effects) implements Spell.Continuous, Spell.Char
 
 	public interface Effects {
 		Profile profile(CastTier tier, boolean empowered);
-		void hit(ServerLevel level, Player caster, LivingEntity target, float damage, boolean empowered);
+		void hit(ServerLevel level, LivingEntity caster, LivingEntity target, float damage, boolean empowered);
 		void charge(ServerLevel level, Player player, int elapsed, boolean empowered);
 		void impact(ServerLevel level, Player player, BlockHitResult hit, CastTier tier, boolean empowered, int age);
-		void render(ServerLevel level, Player caster, Vec3 origin, Vec3 end, BeamShape shape, CastTier tier, int age, boolean impact);
+		void render(ServerLevel level, LivingEntity caster, Vec3 origin, Vec3 end, BeamShape shape, CastTier tier, int age, boolean impact);
 	}
 
 	private record Sweep(BeamSpell spell, InteractionHand hand, ItemStack staff, Profile profile, long start) {
@@ -97,25 +97,35 @@ public record BeamSpell(Effects effects) implements Spell.Continuous, Spell.Char
 		return elapsedTicks % 20 == 0 ? profile.durability() : 0;
 	}
 
-	private void emit(ServerLevel level, Player player, Profile profile, CastTier tier, boolean empowered, int age) {
+	public double standardRange() {
+		return effects.profile(CastTier.STANDARD, false).shape().range();
+	}
+
+	public void channelStandard(ServerLevel level, LivingEntity caster, int age) {
+		if (age % 2 == 0) {
+			emit(level, caster, effects.profile(CastTier.STANDARD, false), CastTier.STANDARD, false, age);
+		}
+	}
+
+	private void emit(ServerLevel level, LivingEntity caster, Profile profile, CastTier tier, boolean empowered, int age) {
 		BeamShape shape = profile.shape();
-		Vec3 origin = player.getEyePosition();
-		Vec3 aim = origin.add(player.getLookAngle().scale(shape.range()));
-		BlockHitResult block = trace(level, player, origin, aim);
+		Vec3 origin = caster.getEyePosition();
+		Vec3 aim = origin.add(caster.getLookAngle().scale(shape.range()));
+		BlockHitResult block = trace(level, caster, origin, aim);
 		Vec3 end = block.getLocation();
 		boolean damageTick = age % 10 == 0;
 		if (!profile.piercing() || damageTick) {
-			end = target(level, player, profile, origin, end, empowered, damageTick);
+			end = target(level, caster, profile, origin, end, empowered, damageTick);
 		}
 		boolean entityStoppedBeam = !end.equals(block.getLocation());
 		boolean hitBlock = block.getType() == HitResult.Type.BLOCK && !entityStoppedBeam;
-		if (hitBlock) {
+		if (hitBlock && caster instanceof Player player) {
 			effects.impact(level, player, block, tier, empowered, age);
 		}
-		effects.render(level, player, origin, end, shape, tier, age, hitBlock || entityStoppedBeam);
+		effects.render(level, caster, origin, end, shape, tier, age, hitBlock || entityStoppedBeam);
 	}
 
-	private Vec3 target(ServerLevel level, Player caster, Profile profile, Vec3 origin, Vec3 end,
+	private Vec3 target(ServerLevel level, LivingEntity caster, Profile profile, Vec3 origin, Vec3 end,
 			boolean empowered, boolean damageTick) {
 		BeamShape shape = profile.shape();
 		AABB area = new AABB(origin, end).inflate(shape.endRadius() + 0.01);
@@ -123,7 +133,7 @@ public record BeamSpell(Effects effects) implements Spell.Continuous, Spell.Char
 		Vec3 stop = end;
 		for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, area)) {
 			if (entity == caster || !entity.isAlive() || entity.isSpectator() || !entity.isPickable()
-					|| (entity instanceof Player other && !caster.canHarmPlayer(other))) {
+					|| (entity instanceof Player other && (caster instanceof Player player ? !player.canHarmPlayer(other) : other.isCreative()))) {
 				continue;
 			}
 			var contact = shape.contact(origin, end, entity.getBoundingBox());
@@ -146,7 +156,7 @@ public record BeamSpell(Effects effects) implements Spell.Continuous, Spell.Char
 		return stop;
 	}
 
-	private static BlockHitResult trace(ServerLevel level, Player player, Vec3 from, Vec3 to) {
-		return level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+	private static BlockHitResult trace(ServerLevel level, LivingEntity caster, Vec3 from, Vec3 to) {
+		return level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
 	}
 }

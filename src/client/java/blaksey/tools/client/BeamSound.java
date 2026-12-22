@@ -16,9 +16,9 @@ final class BeamSound extends AbstractTickableSoundInstance {
 	private final boolean solar;
 	private int remaining;
 
-	private BeamSound(ClientLevel level, boolean solar) {
+	private BeamSound(ClientLevel level, boolean solar, SoundSource source) {
 		super(solar ? SoundEvents.BEACON_AMBIENT : SoundEvents.FIRE_AMBIENT,
-				SoundSource.PLAYERS, SoundInstance.createUnseededRandom());
+				source, SoundInstance.createUnseededRandom());
 		this.level = level;
 		this.solar = solar;
 		looping = true;
@@ -34,7 +34,8 @@ final class BeamSound extends AbstractTickableSoundInstance {
 			if (sound != null) {
 				sound.stop();
 			}
-			sound = new BeamSound(client.level, solar);
+			var caster = client.level.getEntity(frame.caster());
+			sound = new BeamSound(client.level, solar, caster == null ? SoundSource.PLAYERS : caster.getSoundSource());
 			ACTIVE.put(frame.caster(), sound);
 		}
 		sound.x = frame.origin().x;
