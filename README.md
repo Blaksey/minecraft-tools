@@ -16,6 +16,10 @@ Open the [latest release](https://github.com/Blaksey/minecraft-tools/releases/la
 
 Pushes, pull requests and manual runs with the checkbox cleared only run build checks.
 
+## Roadmap
+
+See the [elemental staff roadmap](docs/elemental-staff-roadmap.md) and [future improvements](docs/future-improvements.md).
+
 ## License
 
 This template is available under the CC0 license. Feel free to learn from it and incorporate it in your own projects.
