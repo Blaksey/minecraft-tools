@@ -9,7 +9,11 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -23,6 +27,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 public final class FireElemental extends Monster {
+	private static final int WINDUP = 12;
+	private static final byte IDLE = 0, CHARGING = 1, FIRING = 2;
+	private static final EntityDataAccessor<Byte> CAST_PHASE =
+			SynchedEntityData.defineId(FireElemental.class, EntityDataSerializers.BYTE);
+	private float previousLift, lift;
+	private float previousThrust, thrust;
+
 	private static final ResourceKey<EntityType<?>> KEY =
 			ResourceKey.create(Registries.ENTITY_TYPE, BlakseySTools.id("fire_elemental"));
 	public static final EntityType<FireElemental> TYPE = Registry.register(BuiltInRegistries.ENTITY_TYPE, KEY,
@@ -40,9 +51,35 @@ public final class FireElemental extends Monster {
 	}
 
 	@Override
+	protected void defineSynchedData(SynchedEntityData.Builder builder) {
+		super.defineSynchedData(builder);
+		builder.define(CAST_PHASE, IDLE);
+	}
+
+	public float fistLift(float partialTick) {
+		return Mth.lerp(partialTick, previousLift, lift);
+	}
+
+	public float fistThrust(float partialTick) {
+		return Mth.lerp(partialTick, previousThrust, thrust);
+	}
+
+	@Override
 	public void tick() {
 		super.tick();
-		if (!level().isClientSide() || !isAlive() || isInvisible() || isInWater()) {
+		if (!level().isClientSide()) {
+			return;
+		}
+		byte phase = isAlive() ? entityData.get(CAST_PHASE) : IDLE;
+		previousLift = lift;
+		previousThrust = thrust;
+		lift = switch (phase) {
+			case CHARGING -> Math.min(1, lift + 1F / WINDUP);
+			case FIRING -> 1;
+			default -> Math.max(0, lift - 0.125F);
+		};
+		thrust = phase == FIRING ? Math.min(1, thrust + 0.5F) : Math.max(0, thrust - 0.25F);
+		if (!isAlive() || isInvisible() || isInWater()) {
 			return;
 		}
 
@@ -66,7 +103,6 @@ public final class FireElemental extends Monster {
 	}
 
 	private final class FlamethrowerGoal extends Goal {
-		private static final int WINDUP = 12;
 		private static final int BURST = 20;
 		private static final int COOLDOWN = 40;
 		private int elapsed;
@@ -94,6 +130,7 @@ public final class FireElemental extends Monster {
 		}
 
 		private void resetCast() {
+			entityData.set(CAST_PHASE, IDLE);
 			if (elapsed > WINDUP) {
 				readyAt = tickCount + COOLDOWN;
 			}
@@ -122,6 +159,11 @@ public final class FireElemental extends Monster {
 				return;
 			}
 			var level = getServerLevel(FireElemental.this);
+			if (elapsed == 0) {
+				entityData.set(CAST_PHASE, CHARGING);
+			} else if (elapsed == WINDUP) {
+				entityData.set(CAST_PHASE, FIRING);
+			}
 			if (elapsed < WINDUP) {
 				level.sendParticles(ParticleTypes.FLAME, getX(), getEyeY(), getZ(), 4, 0.25, 0.2, 0.25, 0.02);
 			} else {
