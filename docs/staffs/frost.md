@@ -121,6 +121,12 @@ Explosive shots burst on the first mob or solid block. The expanding ring marks 
 - Fire repeatedly while stationary and flying. Check for camera flashes, especially with the glacier, and confirm a wall one block away still counts as an impact.
 - Check Survival costs of 1, 2 and 3 per volley and no Creative wear. Retest Fireball and Chain Explosion in both modes for one projectile, one launch sound and their usual impacts.
 
+### Future improvement — long-range projectile visibility
+
+The player reported that shards disappear around 15–20 blocks away while distant impacts still register. Minecraft bases rendering on the 0.2-block hitbox, giving a base cutoff of 12.8 blocks before view scaling. Increasing the model size alone does not change this. The default tracking range is five chunks.
+
+Later, evaluate an Ice Shard render-distance override and server tracking range against the 40-tick flight distances (72 blocks Normal, 100 Absolute Zero). Keep near-camera hiding and collision unchanged. Test distant impacts, moving casters and repeated barrages at several entity distance settings.
+
 ### Future terrain experiments
 
 Fly across a lake to freeze it, build an ice bridge or defensive wall, solidify flowing lava or encase a village in ice. Frozen terrain could shatter too.
