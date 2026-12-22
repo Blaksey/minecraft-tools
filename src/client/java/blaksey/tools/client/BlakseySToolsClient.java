@@ -6,6 +6,7 @@ import blaksey.tools.FireTornadoPayload;
 import blaksey.tools.SelectSpellPayload;
 import blaksey.tools.ToggleChargePayload;
 import blaksey.tools.ToggleStaffPayload;
+import blaksey.tools.entity.FireElemental;
 import blaksey.tools.item.ElementalStaffItem;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
@@ -14,10 +15,13 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingContext;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.renderer.entity.EntityRenderers;
 
 public class BlakseySToolsClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, FireElemental.TYPE, FireElementalRenderer::new);
 		ClientPlayNetworking.registerGlobalReceiver(FireBeamPayload.TYPE,
 				(frame, context) -> BeamParticles.draw(context.client(), frame));
 		ClientPlayNetworking.registerGlobalReceiver(FireTornadoPayload.TYPE,

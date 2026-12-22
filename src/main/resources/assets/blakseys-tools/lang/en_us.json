@@ -1,4 +1,5 @@
 {
+  "entity.blakseys-tools.fire_elemental": "Fire Elemental",
   "item.blakseys-tools.fireball_staff": "Fireball Staff",
   "item.blakseys-tools.charged_name": "%s [Charged]",
   "key.blakseys-tools.toggle_charge": "Toggle charged staff controls",

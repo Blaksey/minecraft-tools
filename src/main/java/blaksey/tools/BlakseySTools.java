@@ -1,6 +1,7 @@
 package blaksey.tools;
 
 import blaksey.tools.item.ElementalStaffItem;
+import blaksey.tools.entity.FireElemental;
 import blaksey.tools.item.ModItems;
 import blaksey.tools.magic.spell.BeamSpell;
 import blaksey.tools.magic.spell.ChainSpell;
@@ -26,6 +27,7 @@ public class BlakseySTools implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		FireElemental.initialize();
 		ModItems.initialize();
 		BeamSpell.initialize();
 		TornadoSpell.initialize();
