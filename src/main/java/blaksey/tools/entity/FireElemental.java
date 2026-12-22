@@ -40,6 +40,23 @@ public final class FireElemental extends Monster {
 	}
 
 	@Override
+	public void tick() {
+		super.tick();
+		if (!level().isClientSide() || !isAlive() || isInvisible() || isInWater()) {
+			return;
+		}
+
+		if (tickCount % 2 == 0) {
+			level().addParticle(ParticleTypes.SMALL_FLAME, getRandomX(0.45), getY() + 0.15, getRandomZ(0.45),
+					0, 0.045, 0);
+		}
+		if (random.nextInt(4) == 0) {
+			level().addParticle(ParticleTypes.LAVA, getRandomX(0.8), getY() + 0.8, getRandomZ(0.8),
+					0, 0, 0);
+		}
+	}
+
+	@Override
 	protected void registerGoals() {
 		goalSelector.addGoal(0, new FloatGoal(this));
 		goalSelector.addGoal(1, new FlamethrowerGoal());

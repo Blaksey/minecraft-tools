@@ -74,17 +74,30 @@ final class FireElementalRenderer extends MobRenderer<FireElemental, LivingEntit
 		public void setupAnim(LivingEntityRenderState state) {
 			super.setupAnim(state);
 			float time = state.ageInTicks * 0.12F;
+			float hover = (float) Math.sin(time);
+			float stride = Math.min(1, state.walkAnimationSpeed * 2);
+			root().y += 0.75F * hover;
 			var head = root().getChild("head");
-			head.y += 0.5F * (float) Math.sin(time);
+			head.y += 0.3F * (float) Math.sin(time - 0.5F);
 			head.xRot = (float) Math.toRadians(state.xRot);
 			head.yRot = (float) Math.toRadians(state.yRot);
+			root().getChild("chest").xRot = 0.1F * stride;
 			for (int i = 0; i < 3; i++) {
 				var ember = root().getChild("ember" + i);
 				ember.yRot = time * (i % 2 == 0 ? 1 : -1);
-				ember.y += 0.4F * (float) Math.sin(time - i);
+				ember.y += 0.3F * (float) Math.sin(time - i) - hover * 0.25F * i;
+				ember.x += (0.25F + i * 0.25F) * (float) Math.sin(time * 1.5F - i);
+				ember.z += stride * (i + 1);
 			}
-			root().getChild("fist-1").y += 1.25F * (float) Math.cos(time);
-			root().getChild("fist1").y -= 1.25F * (float) Math.cos(time);
+			for (int side = -1; side <= 1; side += 2) {
+				var shoulder = root().getChild("shoulder" + side);
+				shoulder.y += 0.4F * (float) Math.sin(time + side);
+				shoulder.zRot = side * (0.12F + 0.05F * hover);
+				var fist = root().getChild("fist" + side);
+				fist.y += side * (float) Math.cos(time);
+				fist.z += side * 1.5F * stride * (float) Math.sin(state.walkAnimationPos);
+				fist.zRot = side * 0.12F * hover;
+			}
 		}
 	}
 }
