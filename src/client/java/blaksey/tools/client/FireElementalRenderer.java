@@ -1,5 +1,6 @@
 package blaksey.tools.client;
 
+import blaksey.tools.BlakseySTools;
 import blaksey.tools.entity.FireElemental;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.PartPose;
@@ -13,7 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 
 final class FireElementalRenderer extends MobRenderer<FireElemental, LivingEntityRenderState, FireElementalRenderer.Model> {
-	private static final Identifier TEXTURE = Identifier.withDefaultNamespace("textures/block/shroomlight.png");
+	private static final Identifier TEXTURE = BlakseySTools.id("textures/entity/fire_elemental.png");
 
 	FireElementalRenderer(EntityRendererProvider.Context context) {
 		super(context, new Model(), 0.4F);
@@ -42,38 +43,48 @@ final class FireElementalRenderer extends MobRenderer<FireElemental, LivingEntit
 		private static LayerDefinition createLayer() {
 			var mesh = new MeshDefinition();
 			var root = mesh.getRoot();
-			root.addOrReplaceChild("core", CubeListBuilder.create()
-					.addBox(-4, -4, -4, 8, 8, 8)
-					.addBox(-3, -7, -2, 2, 3, 3)
-					.addBox(1, -9, -1, 2, 5, 2), PartPose.offset(0, 0, 0));
-			for (int i = 0; i < 3; i++) {
-				int width = 7 - 2 * i;
-				float half = width / 2.0F;
-				root.addOrReplaceChild("ember" + i, CubeListBuilder.create()
-						.addBox(-half, -half, -half, width, width, width), PartPose.offset(0, 9 + 6 * i, 0));
-			}
+			root.addOrReplaceChild("head", CubeListBuilder.create()
+					.texOffs(0, 0).addBox(-4, -3, -3.5F, 8, 7, 7)
+					.texOffs(32, 0).addBox(-2, -6, -1, 4, 3, 4)
+					.texOffs(48, 0).addBox(0, -9, 0, 2, 3, 2)
+					.texOffs(56, 0).addBox(-4, -7, 0, 2, 4, 2)
+					.texOffs(48, 6).addBox(2, -5, 1, 2, 2, 2), PartPose.ZERO);
+			root.addOrReplaceChild("chest", CubeListBuilder.create()
+					.texOffs(0, 16).addBox(-5, 0, -3, 10, 8, 6)
+					.texOffs(32, 16).addBox(-2, 2, -4, 4, 4, 2), PartPose.offset(0, 5, 0));
+
 			for (int side : new int[]{-1, 1}) {
-				root.addOrReplaceChild("fist" + side, CubeListBuilder.create()
-						.addBox(-2, -2, -2, 4, 5, 4), PartPose.offset(side * 7, 8, -2));
+				root.addOrReplaceChild("shoulder" + side, CubeListBuilder.create().mirror(side < 0)
+						.texOffs(24, 32).addBox(-2.5F, -2, -2.5F, 5, 4, 5), PartPose.offset(side * 8, 6, 0));
+				root.addOrReplaceChild("fist" + side, CubeListBuilder.create().mirror(side < 0)
+						.texOffs(0, 32).addBox(-3, -3, -3, 6, 6, 6)
+						.texOffs(48, 32).addBox(-side * 2 - 1, 0, -4, 2, 3, 2),
+						PartPose.offset(side * 9, 13, -3));
 			}
-			return LayerDefinition.create(mesh, 32, 16);
+			for (int i = 0; i < 3; i++) {
+				int width = 6 - 2 * i;
+				float half = width / 2.0F;
+				root.addOrReplaceChild("ember" + i, CubeListBuilder.create().texOffs(24 * i, 48)
+						.addBox(-half, -2, -half, width, 4, width), PartPose.offset(0, 14.75F + 3.25F * i, 0));
+			}
+			return LayerDefinition.create(mesh, 64, 64);
 		}
 
 		@Override
 		public void setupAnim(LivingEntityRenderState state) {
 			super.setupAnim(state);
 			float time = state.ageInTicks * 0.12F;
-			var core = root().getChild("core");
-			core.y += (float) Math.sin(time);
-			core.xRot = (float) Math.toRadians(state.xRot);
-			core.yRot = (float) Math.toRadians(state.yRot);
+			var head = root().getChild("head");
+			head.y += 0.5F * (float) Math.sin(time);
+			head.xRot = (float) Math.toRadians(state.xRot);
+			head.yRot = (float) Math.toRadians(state.yRot);
 			for (int i = 0; i < 3; i++) {
 				var ember = root().getChild("ember" + i);
 				ember.yRot = time * (i % 2 == 0 ? 1 : -1);
-				ember.y += (float) Math.sin(time - i);
+				ember.y += 0.4F * (float) Math.sin(time - i);
 			}
-			root().getChild("fist-1").y += 2 * (float) Math.cos(time);
-			root().getChild("fist1").y -= 2 * (float) Math.cos(time);
+			root().getChild("fist-1").y += 1.25F * (float) Math.cos(time);
+			root().getChild("fist1").y -= 1.25F * (float) Math.cos(time);
 		}
 	}
 }
