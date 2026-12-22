@@ -86,7 +86,7 @@ public final class FreezeEffect extends MobEffect {
 			if (target instanceof Mob mob) {
 				mob.getNavigation().stop();
 			}
-			showFrost(level, target, 0);
+			showFrost(level, new FrostPayload(target.getId(), target.getBoundingBox().getCenter(), 0));
 			var frost = target.getEffect(FROST);
 			if (frost != null && frost.getDuration() == 20) {
 				level.playSound(null, target.blockPosition(), SoundEvents.BRITTLE_ICE_CRACK,
@@ -96,8 +96,11 @@ public final class FreezeEffect extends MobEffect {
 		return true;
 	}
 
-	private static void showFrost(ServerLevel level, LivingEntity target, double radius) {
-		var frame = new FrostPayload(target.getId(), target.getBoundingBox().getCenter(), radius);
+	static void showBurst(ServerLevel level, Vec3 center, double radius) {
+		showFrost(level, new FrostPayload(0, center, radius));
+	}
+
+	private static void showFrost(ServerLevel level, FrostPayload frame) {
 		for (var viewer : PlayerLookup.around(level, frame.center(), 80)) {
 			if (ServerPlayNetworking.canSend(viewer, FrostPayload.TYPE)) {
 				ServerPlayNetworking.send(viewer, frame);
@@ -110,7 +113,7 @@ public final class FreezeEffect extends MobEffect {
 		Vec3 center = target.getBoundingBox().getCenter();
 		double radius = hit.radius();
 		boolean empowered = hit.empowered();
-		showFrost(level, target, radius);
+		showBurst(level, center, radius);
 		level.playSound(null, center.x, center.y, center.z, SoundEvents.GENERIC_EXPLODE.value(),
 				SoundSource.PLAYERS, 2.5F, empowered ? 0.85F : 1.3F);
 		SoundEvents.GLASS.breakSound().ifPresent(sound -> level.playSound(null, center.x, center.y, center.z,
@@ -124,12 +127,16 @@ public final class FreezeEffect extends MobEffect {
 					|| (nearby instanceof Player other && !caster.canHarmPlayer(other))) {
 				continue;
 			}
-			Vec3 end = nearby.getBoundingBox().getCenter();
-			if (center.distanceToSqr(end) <= radius * radius && level.clip(new ClipContext(
-					center, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster)).getType() == HitResult.Type.MISS) {
+			if (exposed(level, caster, center, nearby, radius)) {
 				// Fragments deal damage only. They never start another freeze or shatter.
 				nearby.hurtServer(level, source, hit.bonus());
 			}
 		}
+	}
+
+	static boolean exposed(ServerLevel level, Player caster, Vec3 center, LivingEntity target, double radius) {
+		Vec3 end = target.getBoundingBox().getCenter();
+		return center.distanceToSqr(end) <= radius * radius && level.clip(new ClipContext(
+				center, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster)).getType() == HitResult.Type.MISS;
 	}
 }

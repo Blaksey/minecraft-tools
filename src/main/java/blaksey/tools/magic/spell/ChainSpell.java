@@ -59,7 +59,7 @@ public record ChainSpell(FireElement fire) implements Spell.Charged {
 		if (tier == CastTier.ENHANCED) {
 			ball.addTag(ENHANCED);
 		}
-		var shot = new Element.Shot(ball, empowered ? 2.5 : 1.2, new Cost(pattern.durability()));
+		var shot = new Element.Volley(ball, direction, empowered ? 2.5 : 1.2, new Cost(pattern.durability()));
 		return ProjectileSpell.launch(level, player, tier, empowered, fire, shot, direction);
 	}
 

@@ -17,21 +17,25 @@ public record ProjectileSpell(Element element) implements Spell.Charged {
 	@Override
 	public Optional<Cost> cast(ServerLevel level, Player player, CastTier tier, boolean empowered) {
 		Vec3 direction = player.getLookAngle();
-		Element.Shot shot = element.createShot(level, player, direction, tier, empowered);
-		return launch(level, player, tier, empowered, element, shot, direction);
+		var volley = element.createVolley(level, player, direction, tier, empowered);
+		return launch(level, player, tier, empowered, element, volley, direction);
 	}
 
 	static Optional<Cost> launch(ServerLevel level, Player player, CastTier tier, boolean empowered,
-			Element element, Element.Shot shot, Vec3 direction) {
-		Projectile projectile = shot.projectile();
-		projectile.setDeltaMovement(direction.scale(shot.speed()));
-		// Keep the launch point close to the eyes so shots hit nearby walls.
-		projectile.setPos(player.getEyePosition().add(direction.scale(0.2)));
-		if (!level.addFreshEntity(projectile)) {
+			Element element, Element.Volley volley, Vec3 direction) {
+		boolean launched = false;
+		for (var shot : volley.shots()) {
+			Projectile projectile = shot.projectile();
+			projectile.setDeltaMovement(shot.direction().scale(volley.speed()));
+			// Keep the launch point close to the eyes so shots hit nearby walls.
+			projectile.setPos(player.getEyePosition().add(shot.direction().scale(0.2)));
+			launched |= level.addFreshEntity(projectile);
+		}
+		if (!launched) {
 			return Optional.empty();
 		}
 
 		element.playCastEffects(level, player, direction, tier, empowered);
-		return Optional.of(shot.cost());
+		return Optional.of(volley.cost());
 	}
 }

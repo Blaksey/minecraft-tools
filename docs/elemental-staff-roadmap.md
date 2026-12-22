@@ -1,6 +1,6 @@
 # Elemental staff roadmap
 
-**Playable today** — [Fireball Staff](staffs/fireball.md) has five spells and 30 casts. The B toggle, one-second charge and stronger Inferno terrain effects have passed player testing. [Frost Staff](staffs/frost.md) has piercing Ice Shards with freeze and shatter ready for playtesting.
+**Playable today** — [Fireball Staff](staffs/fireball.md) has five spells and 30 casts. The B toggle, one-second charge and stronger Inferno terrain effects have passed player testing. [Frost Staff](staffs/frost.md) has six Ice Shard casts ready for playtesting. Freeze and shatter passed player testing in Chunk 18.
 
 Each staff page has two spell tables. Three tiers across two modes give six casts per spell. Six spells on each of eight staffs would give 288 casts before combinations. Unimplemented spells are proposals.
 
@@ -95,7 +95,7 @@ Keep shared casting and targeting in `magic/spell/` and the common `Element` con
 - [TornadoSpell](../src/main/java/blaksey/tools/magic/spell/TornadoSpell.java) moves and expires funnels. [TornadoPattern](../src/main/java/blaksey/tools/magic/spell/TornadoPattern.java) defines wind and balance. [FireTornado](../src/main/java/blaksey/tools/magic/element/FireTornado.java) provides ignition and particles.
 - [ElementalStaffItem](../src/main/java/blaksey/tools/item/ElementalStaffItem.java) handles input, mode, charging and paying the cost of a successful cast.
 - [CastTier](../src/main/java/blaksey/tools/magic/CastTier.java) determines when an enhanced cast becomes an ultimate.
-- [Spell](../src/main/java/blaksey/tools/magic/spell/Spell.java) defines casting. [ProjectileSpell](../src/main/java/blaksey/tools/magic/spell/ProjectileSpell.java) handles aiming and spawning for any projectile element.
+- [Spell](../src/main/java/blaksey/tools/magic/spell/Spell.java) defines casting. [ProjectileSpell](../src/main/java/blaksey/tools/magic/spell/ProjectileSpell.java) launches one or more projectiles per volley. Each element supplies the directions, common speed and one durability cost. Launch feedback plays once when any projectile spawns.
 - [Element](../src/main/java/blaksey/tools/magic/element/Element.java) defines staff appearance and projectile effects. [FireElement](../src/main/java/blaksey/tools/magic/element/FireElement.java) supplies the fire variants.
 - [FireShot](../src/main/java/blaksey/tools/magic/element/FireShot.java) holds attack balance. [FireImpact](../src/main/java/blaksey/tools/magic/element/FireImpact.java) controls splash ignition, blast exposure and terrain damage.
 
@@ -137,6 +137,7 @@ See [Fireball spell checks](staffs/fireball.md#balance-and-playtests) for attack
 - [x] 17. Register Frost Staff and launch piercing Ice Shards in both modes. See the [Frost guide](staffs/frost.md) for balance, checks and planned spells.
 - [x] Keep projectile launch bursts out of the caster's view with `Element.showLaunchToOthers`. The player confirmed clear aim with both staffs and the Frost renderer fix.
 - [x] 18. Add timed Frost buildup, thawing and shatter damage to Ice Shard. See the [Frost guide](staffs/frost.md#freeze-and-shatter) for checks.
+- [x] 19. Complete Ice Shard with spreads, explosive clusters, a barrage and a glacier. Retest the shared launcher with Fireball and Chain Explosion.
 
 ## Spell selection checks
 

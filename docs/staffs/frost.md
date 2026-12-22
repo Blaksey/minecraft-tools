@@ -8,7 +8,7 @@
 
 Find Frost Staff in Combat or use `/give @s blakseys-tools:frost_staff`. Craft it diagonally with a stick at bottom left, an amethyst shard in the center and packed ice at top right.
 
-All tiers currently fire one piercing crystal. Each shard can hit each mob once, stops at solid cover and expires after 40 ticks of flight. Normal speed is 1.8 blocks per tick. Absolute Zero uses 2.5. The staff has 250 durability.
+Chunk 17 started with a single piercing crystal for each input. Chunk 19 adds the patterns below. Shards stop at solid cover and expire after 40 ticks of flight. Normal speed is 1.8 blocks per tick. Absolute Zero uses 2.5. The staff has 250 durability.
 
 | Input | Normal damage | Absolute Zero damage | Survival cost |
 | --- | ---: | ---: | ---: |
@@ -16,13 +16,13 @@ All tiers currently fire one piercing crystal. Each shard can hit each mob once,
 | Charged tap | 8 | 12 | 2 |
 | Charged hold for 20 ticks and release | 10 | 14 | 3 |
 
-Damage is in points before armor. These are starting values for testing. The tables below describe the planned attacks.
+Damage is in points before armor and shatter bonuses. Ice Shard is implemented. Other spells in the design tables are proposals.
 
 ### Implementation plan
 
 - [x] 17. Staff, models, recipe, wheel and piercing projectile.
 - [x] 18. Freeze buildup, thawing and shatter.
-- [ ] 19. Ice Shard spreads, barrages and explosive variants.
+- [x] 19. Ice Shard spreads, barrages and explosive variants.
 - [ ] 20–21. Frost Beam combat, then Ice Tornado.
 - [ ] 22–23. Temporary terrain and complete beam effects.
 - [ ] 24–25. Frost Nova, then Blizzard.
@@ -81,7 +81,7 @@ Only damaging hits advance Frost. Hits rejected during Minecraft's damage immuni
 
 Chill halves movement speed, flying speed and jump strength for four seconds. Snowflakes mark the target. Freezing reduces those attributes to zero for two seconds, then leaves two seconds of chill. Three bands of blue ice particles and a cracking sound signal the shatter window. Gravity, knockback and attacks still work.
 
-The next damaging shard against a frozen target consumes Frost. Its mode determines the bonus damage and the burst radius. Fragments damage exposed neighbors once without spreading Frost or triggering another shatter. The caster is excluded. Block impacts still give sound and particles only.
+The next damaging shard against a frozen target consumes Frost. Its mode determines the bonus damage and the burst radius. Fragments damage exposed neighbors once without spreading Frost or triggering another shatter. The caster is excluded.
 
 **Automated checks.** Offline build and Fabric server settings initialization passed. A temporary check used Minecraft's effect timer with a vanilla effect holder to verify both hit sequences, both shatter profiles and thaw timing across 80 follow-up delays.
 
@@ -89,11 +89,33 @@ The next damaging shard against a frozen target consumes Frost. Its mode determi
 
 **Visibility and sound follow-up.** Three bright cyan bands now rotate around the frozen mob. The server refreshes them every five ticks and each lasts six ticks. Listen for a resonant chime on freeze and a higher crack with one second left. Shatter sends a bright ring out to the damage radius with two sprays of fragments, breaking glass and a low impact sound. The new particles disappear within one block of the camera. Damage and timing are unchanged.
 
-**Follow-up validation.** Offline build, Fabric server settings initialization and the 80-delay timing check passed. Visual continuity and sound balance still need player testing. Use standard shots about one second apart against a ravager or iron golem in a disposable world.
+**Follow-up validation.** Offline build, Fabric server settings initialization and the 80-delay timing check passed. The player immediately recognized the revised stages and found the expanding ring useful for judging range. For regression checks use standard shots about one second apart against a ravager or iron golem in a disposable world.
 
 - Watch for snow, then ice bands and a crack, then a burst. Try Absolute Zero and check for the burst on hit two.
 - Stop after freezing. Check that movement resumes slowly after two seconds and fully after four.
 - Place mobs beside the target and behind a wall. Check exposed neighbors, cover, caster safety and rapid repeated shots. Confirm the crosshair stays clear.
+
+## Chunk 19 — Ice Shard patterns
+
+| Mode | Input | Projectiles | Impact |
+| --- | --- | --- | --- |
+| Normal | Standard | One icicle | Pierces mobs |
+| Normal | Charged tap | Five icicles in a 28° fan | Pierces mobs |
+| Normal | Charged hold | One large spear | 4-block radius |
+| Absolute Zero | Standard | Three spears in a 12° fan | 2-block radius per spear |
+| Absolute Zero | Charged tap | 13 giant icicles fired together, center plus rings at 7° and 14° | Pierces mobs |
+| Absolute Zero | Charged hold | One blue ice glacier with a sparkling trail | 8-block radius |
+
+Explosive shots burst on the first mob or solid block. The expanding ring marks the radius. Exposed mobs take the listed shard damage and advance Frost, including shatter if already frozen. Overlapping shots share one direct or blast hit per target per cast. Shatter fragments remain separate. No terrain changes. A volley costs durability once. Tune the six profiles in [FrostShot](../../src/main/java/blaksey/tools/magic/element/frost/FrostShot.java).
+
+**Automated checks.** Offline build and Fabric server settings initialization passed. Temporary checks verified all six profiles, the single-projectile volley constructor, 15,984 aiming cases including vertical shots, and 80 freeze timing delays.
+
+**Player testing pending.**
+
+- Fly above a crowd and compare both taps while aiming level and straight down. Check spread, piercing and the center shot.
+- Hit the ground beside mobs with the spear, cluster and glacier. Check radius, shelter behind a wall, intact terrain and caster safety. Overlap the cluster on a fresh ravager. It should freeze once, then shatter on a second damaging cast.
+- Fire repeatedly while stationary and flying. Check for camera flashes, especially with the glacier, and confirm a wall one block away still counts as an impact.
+- Check Survival costs of 1, 2 and 3 per volley and no Creative wear. Retest Fireball and Chain Explosion in both modes for one projectile, one launch sound and their usual impacts.
 
 ### Future terrain experiments
 

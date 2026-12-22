@@ -4,6 +4,7 @@ import blaksey.tools.BlakseySTools;
 import blaksey.tools.magic.CastTier;
 import blaksey.tools.magic.element.Element;
 import blaksey.tools.magic.spell.Spell;
+import java.util.HashSet;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -32,14 +33,13 @@ public final class FrostElement implements Element {
 	}
 
 	@Override
-	public Shot createShot(ServerLevel level, Player player, Vec3 direction, CastTier tier, boolean empowered) {
-		int power = switch (tier) {
-			case STANDARD -> 1;
-			case ENHANCED -> 2;
-			case ULTIMATE -> 3;
-		};
-		float damage = 4 + power * 2 + (empowered ? 4 : 0);
-		return new Shot(new IceShard(level, player, damage, empowered), empowered ? 2.5 : 1.8, new Spell.Cost(power));
+	public Volley createVolley(ServerLevel level, Player player, Vec3 direction, CastTier tier, boolean empowered) {
+		FrostShot profile = FrostShot.select(tier, empowered);
+		// Only shards from this cast share hits. They release the set when the last shard expires.
+		var hits = new HashSet<Integer>();
+		var shots = profile.directions(direction, player.getYRot()).stream()
+				.map(ray -> new Shot(new IceShard(level, player, profile, hits), ray)).toList();
+		return new Volley(shots, profile.speed, new Spell.Cost(profile.cost));
 	}
 
 	@Override

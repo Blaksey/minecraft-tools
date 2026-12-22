@@ -2,6 +2,7 @@ package blaksey.tools.magic.element;
 
 import blaksey.tools.magic.CastTier;
 import blaksey.tools.magic.spell.Spell;
+import java.util.List;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -16,9 +17,15 @@ public interface Element {
 
 	String readyMessage();
 
-	record Shot(Projectile projectile, double speed, Spell.Cost cost) {}
+	record Shot(Projectile projectile, Vec3 direction) {}
 
-	Shot createShot(ServerLevel level, Player player, Vec3 direction, CastTier tier, boolean empowered);
+	record Volley(List<Shot> shots, double speed, Spell.Cost cost) {
+		public Volley(Projectile projectile, Vec3 direction, double speed, Spell.Cost cost) {
+			this(List.of(new Shot(projectile, direction)), speed, cost);
+		}
+	}
+
+	Volley createVolley(ServerLevel level, Player player, Vec3 direction, CastTier tier, boolean empowered);
 
 	void playCastEffects(ServerLevel level, Player player, Vec3 direction, CastTier tier, boolean empowered);
 
