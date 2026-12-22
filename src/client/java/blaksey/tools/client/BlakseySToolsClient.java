@@ -3,6 +3,7 @@ package blaksey.tools.client;
 import blaksey.tools.CycleSpellPayload;
 import blaksey.tools.FireBeamPayload;
 import blaksey.tools.FireTornadoPayload;
+import blaksey.tools.FrostPayload;
 import blaksey.tools.SelectSpellPayload;
 import blaksey.tools.ToggleChargePayload;
 import blaksey.tools.ToggleStaffPayload;
@@ -28,6 +29,8 @@ public class BlakseySToolsClient implements ClientModInitializer {
 				(frame, context) -> BeamParticles.draw(context.client(), frame));
 		ClientPlayNetworking.registerGlobalReceiver(FireTornadoPayload.TYPE,
 				(frame, context) -> TornadoEmber.spawn(context.client(), frame));
+		ClientPlayNetworking.registerGlobalReceiver(FrostPayload.TYPE,
+				(frame, context) -> FrostParticle.spawn(context.client(), frame));
 		KeyMapping toggle = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 				"key.blakseys-tools.toggle_staff", InputConstants.KEY_R, KeyMapping.Category.GAMEPLAY),
 				KeyMappingContext.IN_GAME);

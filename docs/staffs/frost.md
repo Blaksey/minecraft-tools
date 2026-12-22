@@ -85,7 +85,11 @@ The next damaging shard against a frozen target consumes Frost. Its mode determi
 
 **Automated checks.** Offline build and Fabric server settings initialization passed. A temporary check used Minecraft's effect timer with a vanilla effect holder to verify both hit sequences, both shatter profiles and thaw timing across 80 follow-up delays.
 
-**Player testing pending.** Use standard shots about one second apart against a ravager or iron golem in a disposable world.
+**First playtest.** Combat worked well, but ice appeared to disappear before the target could move. Shatter was difficult to see and hear.
+
+**Visibility and sound follow-up.** Three bright cyan bands now rotate around the frozen mob. The server refreshes them every five ticks and each lasts six ticks. Listen for a resonant chime on freeze and a higher crack with one second left. Shatter sends a bright ring out to the damage radius with two sprays of fragments, breaking glass and a low impact sound. The new particles disappear within one block of the camera. Damage and timing are unchanged.
+
+**Follow-up validation.** Offline build, Fabric server settings initialization and the 80-delay timing check passed. Visual continuity and sound balance still need player testing. Use standard shots about one second apart against a ravager or iron golem in a disposable world.
 
 - Watch for snow, then ice bands and a crack, then a burst. Try Absolute Zero and check for the burst on hit two.
 - Stop after freezing. Check that movement resumes slowly after two seconds and fully after four.

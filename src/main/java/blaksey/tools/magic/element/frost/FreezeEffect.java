@@ -1,7 +1,10 @@
 package blaksey.tools.magic.element.frost;
 
 import blaksey.tools.BlakseySTools;
+import blaksey.tools.FrostPayload;
 import java.util.List;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -60,7 +63,9 @@ public final class FreezeEffect extends MobEffect {
 			}
 			if (target.addEffect(hit.effect(FROST), caster) && hit.freeze()) {
 				level.playSound(null, target.blockPosition(), SoundEvents.BRITTLE_ICE_CRACK,
-						SoundSource.PLAYERS, 1.1F, 0.85F);
+						SoundSource.PLAYERS, 2.5F, 0.85F);
+				level.playSound(null, target.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE,
+						SoundSource.PLAYERS, 2.0F, 1.3F);
 			}
 		}
 		return true;
@@ -81,12 +86,23 @@ public final class FreezeEffect extends MobEffect {
 			if (target instanceof Mob mob) {
 				mob.getNavigation().stop();
 			}
-			for (int band = 1; band <= 3; band++) {
-				level.sendParticles(ICE, target.getX(), target.getY() + height * band / 4,
-						target.getZ(), 6, spread, 0.04, spread, 0.01);
+			showFrost(level, target, 0);
+			var frost = target.getEffect(FROST);
+			if (frost != null && frost.getDuration() == 20) {
+				level.playSound(null, target.blockPosition(), SoundEvents.BRITTLE_ICE_CRACK,
+						SoundSource.PLAYERS, 2.0F, 1.35F);
 			}
 		}
 		return true;
+	}
+
+	private static void showFrost(ServerLevel level, LivingEntity target, double radius) {
+		var frame = new FrostPayload(target.getId(), target.getBoundingBox().getCenter(), radius);
+		for (var viewer : PlayerLookup.around(level, frame.center(), 80)) {
+			if (ServerPlayNetworking.canSend(viewer, FrostPayload.TYPE)) {
+				ServerPlayNetworking.send(viewer, frame);
+			}
+		}
 	}
 
 	private static void shatter(ServerLevel level, Player caster, LivingEntity target, DamageSource source,
@@ -94,8 +110,11 @@ public final class FreezeEffect extends MobEffect {
 		Vec3 center = target.getBoundingBox().getCenter();
 		double radius = hit.radius();
 		boolean empowered = hit.empowered();
-		level.playSound(null, center.x, center.y, center.z, SoundEvents.ICE_BALL_BREAK,
-				SoundSource.PLAYERS, 1.6F, empowered ? 0.55F : 0.8F);
+		showFrost(level, target, radius);
+		level.playSound(null, center.x, center.y, center.z, SoundEvents.GENERIC_EXPLODE.value(),
+				SoundSource.PLAYERS, 2.5F, empowered ? 0.85F : 1.3F);
+		SoundEvents.GLASS.breakSound().ifPresent(sound -> level.playSound(null, center.x, center.y, center.z,
+				sound.value(), SoundSource.PLAYERS, 3.0F, empowered ? 0.7F : 1.0F));
 		level.sendParticles(ICE, center.x, center.y, center.z, empowered ? 96 : 48, 0.3, 0.5, 0.3, 0.35);
 		level.sendParticles(ParticleTypes.SNOWFLAKE, center.x, center.y, center.z,
 				empowered ? 48 : 24, 0.2, 0.2, 0.2, 0.25);
