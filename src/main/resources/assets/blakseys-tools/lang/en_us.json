@@ -1,5 +1,9 @@
 {
   "item.blakseys-tools.fireball_staff": "Fireball Staff",
+  "item.blakseys-tools.charged_name": "%s [Charged]",
+  "key.blakseys-tools.toggle_charge": "Toggle charged staff controls",
+  "message.blakseys-tools.charged_controls": "Charged controls • Tap for enhanced • Hold 1s for ultimate",
+  "message.blakseys-tools.standard_controls": "Standard controls",
   "key.blakseys-tools.toggle_staff": "Toggle Fireball Staff mode",
   "key.blakseys-tools.cycle_spell": "Cycle staff spell (hold Shift to reverse)",
   "key.blakseys-tools.spell_wheel": "Open spell wheel",

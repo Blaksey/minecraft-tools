@@ -94,17 +94,44 @@ public class ElementalStaffItem extends Item {
 		player.sendOverlayMessage(Component.translatable(item.element.modeMessage(enable)));
 	}
 
+	private static boolean chargedControls(ItemStack stack) {
+		return stack.getOrDefault(ModItems.CHARGED_CONTROLS, false);
+	}
+
+	public static void toggleChargeControls(Player player) {
+		ItemStack staff = heldStaff(player);
+		if (staff.isEmpty()) {
+			return;
+		}
+		boolean enable = !chargedControls(staff);
+		if (enable) {
+			staff.set(ModItems.CHARGED_CONTROLS, true);
+		} else {
+			staff.remove(ModItems.CHARGED_CONTROLS);
+		}
+		player.sendOverlayMessage(Component.translatable(enable
+				? "message.blakseys-tools.charged_controls" : "message.blakseys-tools.standard_controls"));
+	}
+
+	@Override
+	public Component getName(ItemStack stack) {
+		Component name = super.getName(stack);
+		return chargedControls(stack) ? Component.translatable("item.blakseys-tools.charged_name", name) : name;
+	}
+
 	@Override
 	public InteractionResult use(Level level, Player player, InteractionHand hand) {
+		ItemStack staff = player.getItemInHand(hand);
+		boolean charge = chargedControls(staff) || player.isShiftKeyDown();
 		if (level instanceof ServerLevel) {
 			BeamSpell.stop(player);
-			if (player.isShiftKeyDown()) {
+			if (charge) {
 				charging.add(player);
 			} else {
 				charging.remove(player);
 			}
 		}
-		if (player.isShiftKeyDown() || selectedSpell(player.getItemInHand(hand)) instanceof Spell.Continuous) {
+		if (charge || selectedSpell(staff) instanceof Spell.Continuous) {
 			player.startUsingItem(hand);
 			return InteractionResult.CONSUME;
 		}

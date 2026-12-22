@@ -32,8 +32,8 @@ anything that needs another pass.
 | Input | Normal | Inferno |
 | --- | --- | --- |
 | Hold right-click | Flamethrower, a widening 12-block cone | Solar Beam, a concentrated 48-block ray |
-| Sneak and tap | Wide, short-range fire burst | Piercing beam through multiple enemies |
-| Sneak and charge for one second | Large area blast | Solar Annihilation, a five-second sweeping ray |
+| Charged controls, tap | Wide, short-range fire burst | Piercing beam through multiple enemies |
+| Charged controls, hold for one second | Large area blast | Solar Annihilation, a five-second sweeping ray |
 
 Standard casts ignite targets without directly breaking terrain.
 Reuse the targeting and timing for freeze rays, electric arcs, pressure beams
@@ -71,14 +71,20 @@ Future spell ideas include novas (fire shockwave, flash freeze, thunderclap).
 | Input | Action | Availability |
 | --- | --- | --- |
 | R | Toggle empowered mode (Inferno for fire) | Current |
-| Right-click | Standard cast, hold for Flame Beam | Current |
-| Sneak + release before the ready cue | Enhanced cast | Current |
-| Sneak + hold for 20 ticks, then release | Ultimate cast | Current |
+| B | Toggle standard or charged controls on the held staff | Current |
+| Standard controls, right-click | Standard cast, hold for Flame Beam | Current |
+| Charged controls, tap right-click | Enhanced cast | Current |
+| Charged controls, hold right-click for 20 ticks, then release | Ultimate cast | Current |
 | V / Shift + V | Next / previous spell | Current |
 | G | Open or dismiss the spell wheel | Current |
 
-All staff spells can be recast without a spell cooldown. Ultimate casts still
-require a one-second charge. Each successful cast costs durability in Survival.
+While flying, tap B once and release it. The staff shows [Charged] and stays
+in charged controls across casts, spell changes, Inferno toggles and world
+reloads. Tap B again to return to standard controls. Shift + right-click still
+works as a shortcut in standard controls. Change the binding under Gameplay.
+
+All spells use the same one-second charge and have no cooldown. Successful casts
+cost durability in Survival.
 
 ## Spell selection checks
 
@@ -106,16 +112,16 @@ sector previews the spell named above the wheel.
 ## Flame Beam checks
 
 Select Flame Beam with G then 5. Hold right-click and move your aim. Release
-before using R to switch modes. Sneak **before** pressing right-click to charge.
-Changing sneak while firing does not change the cast.
+before using R to switch modes. Press B before right-clicking to use charged
+controls. Changing sneak while firing does not change the cast.
 
 | Cast | Range | Targets | Damage per hit | Durability |
 | --- | ---: | --- | ---: | ---: |
 | Normal hold | 12 | Cone up to 6 blocks wide | 3 | 1/s |
-| Normal sneak-tap | 8 | Wide burst, 10 blocks across | 8 | 3 |
+| Normal enhanced | 8 | Wide burst, 10 blocks across | 8 | 3 |
 | Normal charged | 18 | Fire blast, 16 blocks across | 14 | 7 |
 | Inferno hold | 48 | First target | 7 | 1/s |
-| Inferno sneak-tap | 48 | Piercing shot | 14 | 5 |
+| Inferno enhanced | 48 | Piercing shot | 14 | 5 |
 | Inferno charged | 48 | Solar Annihilation, piercing sweep for five seconds | 18 | 20 |
 
 Damage is before defenses. Sustained attacks pulse every half-second. Dry targets
@@ -135,7 +141,7 @@ removes blocks without direct item drops. Fire may spread beyond the beam path.
 
 - Aim the standard and enhanced casts at wood and stone. Flammable faces can catch fire. Neither cast cuts blocks directly.
 - Charge in normal mode and fire at a wall. Check for a shallow cross-shaped cut of up to five blocks.
-- In Inferno, hold sneak and right-click for one second, then release. Aim steadily at solid stone to bore a rounded five-block-wide tunnel. Sweep sideways to cut a shallower trench. Look for sparks, embers and patches of fire.
+- In Inferno with charged controls, hold right-click for one second, then release. Aim steadily at solid stone to bore a rounded five-block-wide tunnel. Sweep sideways to cut a shallower trench. Look for sparks, embers and patches of fire.
 - Put obsidian, bedrock or a chest in the center of the path. A protected center stops the cut. Individual protected cells on the perimeter are skipped. Fluid-filled blocks are also skipped.
 - Repeat with mob griefing off. Beams should still hurt entities but leave the terrain intact and start no ground fires.
 
@@ -245,3 +251,4 @@ from a distance. Fire can spread even when a blast leaves blocks intact.
 | 14 | Beam mechanics, range and continuous casting passed the playtest. | Preserve the tested standard casts. |
 | 15 | Build, six profile checks, charge boundary and 360-direction geometry checks passed. | Test the six attacks, cancellation, sound and particles in-game. |
 | 16 | Combined build and Fabric initialization passed. Checked both cut sizes along three axes and 101 ticks of edit budgets. | Test live terrain, protection, fire and performance with Chunk 15. |
+| Flying controls | Build and Fabric startup passed. Charge boundary checked at ticks 19 and 20. | Fly at a fixed height, tap B, cast repeatedly with a tap and a hold, then toggle back. Check that R and V preserve the setting. |

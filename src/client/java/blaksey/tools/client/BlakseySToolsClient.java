@@ -4,6 +4,7 @@ import blaksey.tools.CycleSpellPayload;
 import blaksey.tools.FireBeamPayload;
 import blaksey.tools.FireTornadoPayload;
 import blaksey.tools.SelectSpellPayload;
+import blaksey.tools.ToggleChargePayload;
 import blaksey.tools.ToggleStaffPayload;
 import blaksey.tools.item.ElementalStaffItem;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -24,6 +25,9 @@ public class BlakseySToolsClient implements ClientModInitializer {
 		KeyMapping toggle = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 				"key.blakseys-tools.toggle_staff", InputConstants.KEY_R, KeyMapping.Category.GAMEPLAY),
 				KeyMappingContext.IN_GAME);
+		KeyMapping charge = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+				"key.blakseys-tools.toggle_charge", InputConstants.KEY_B, KeyMapping.Category.GAMEPLAY),
+				KeyMappingContext.IN_GAME);
 		KeyMapping cycle = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 				"key.blakseys-tools.cycle_spell", InputConstants.KEY_V, KeyMapping.Category.GAMEPLAY),
 				KeyMappingContext.IN_GAME);
@@ -34,6 +38,11 @@ public class BlakseySToolsClient implements ClientModInitializer {
 			BeamSound.expire(client);
 			boolean holdingStaff = client.player != null
 					&& client.player.isHolding(stack -> stack.getItem() instanceof ElementalStaffItem);
+			while (charge.consumeClick()) {
+				if (holdingStaff && !client.hasControlDown() && ClientPlayNetworking.canSend(ToggleChargePayload.TYPE)) {
+					ClientPlayNetworking.send(new ToggleChargePayload());
+				}
+			}
 			while (toggle.consumeClick()) {
 				if (holdingStaff && ClientPlayNetworking.canSend(ToggleStaffPayload.TYPE)) {
 					ClientPlayNetworking.send(new ToggleStaffPayload());

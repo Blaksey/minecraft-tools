@@ -10,18 +10,25 @@ import blaksey.tools.magic.spell.MeteorSpell;
 import blaksey.tools.magic.spell.ProjectileSpell;
 import blaksey.tools.magic.spell.SpellBook;
 import blaksey.tools.magic.spell.TornadoSpell;
+import com.mojang.serialization.Codec;
 import java.util.List;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 
 public final class ModItems {
+	public static final DataComponentType<Boolean> CHARGED_CONTROLS = Registry.register(
+			BuiltInRegistries.DATA_COMPONENT_TYPE, BlakseySTools.id("charged_controls"),
+			DataComponentType.<Boolean>builder().persistent(Codec.BOOL)
+					.networkSynchronized(ByteBufCodecs.BOOL).build());
+
 	public static final DataComponentType<Identifier> SELECTED_SPELL = Registry.register(
 			BuiltInRegistries.DATA_COMPONENT_TYPE, BlakseySTools.id("selected_spell"),
 			DataComponentType.<Identifier>builder().persistent(Identifier.CODEC)

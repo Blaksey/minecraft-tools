@@ -43,6 +43,9 @@ public class BlakseySTools implements ModInitializer {
 		PayloadTypeRegistry.serverboundPlay().register(ToggleStaffPayload.TYPE, StreamCodec.unit(new ToggleStaffPayload()));
 		ServerPlayNetworking.registerGlobalReceiver(ToggleStaffPayload.TYPE,
 				(payload, context) -> ElementalStaffItem.toggleMode(context.player()));
+		PayloadTypeRegistry.serverboundPlay().register(ToggleChargePayload.TYPE, StreamCodec.unit(new ToggleChargePayload()));
+		ServerPlayNetworking.registerGlobalReceiver(ToggleChargePayload.TYPE,
+				(payload, context) -> ElementalStaffItem.toggleChargeControls(context.player()));
 	}
 
 	public static Identifier id(String path) {
