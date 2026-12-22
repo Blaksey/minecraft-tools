@@ -1,6 +1,6 @@
 # Elemental staff roadmap
 
-**Playable today** — [Fireball Staff](staffs/fireball.md) has five spells and 30 casts. The B toggle, one-second charge and stronger Inferno terrain effects have passed player testing. [Frost Staff](staffs/frost.md) has its first piercing Ice Shard ready for playtesting in Chunk 17.
+**Playable today** — [Fireball Staff](staffs/fireball.md) has five spells and 30 casts. The B toggle, one-second charge and stronger Inferno terrain effects have passed player testing. [Frost Staff](staffs/frost.md) has piercing Ice Shards with freeze and shatter ready for playtesting.
 
 Each staff page has two spell tables. Three tiers across two modes give six casts per spell. Six spells on each of eight staffs would give 288 casts before combinations. Unimplemented spells are proposals.
 
@@ -135,7 +135,8 @@ See [Fireball spell checks](staffs/fireball.md#balance-and-playtests) for attack
 ## Phase 3 — Frost Staff
 
 - [x] 17. Register Frost Staff and launch piercing Ice Shards in both modes. See the [Frost guide](staffs/frost.md) for balance, checks and planned spells.
-- [x] Keep projectile launch bursts out of the caster's view with `Element.showLaunchToOthers`. Retest stationary aiming with Frost and Fireball.
+- [x] Keep projectile launch bursts out of the caster's view with `Element.showLaunchToOthers`. The player confirmed clear aim with both staffs and the Frost renderer fix.
+- [x] 18. Add timed Frost buildup, thawing and shatter damage to Ice Shard. See the [Frost guide](staffs/frost.md#freeze-and-shatter) for checks.
 
 ## Spell selection checks
 

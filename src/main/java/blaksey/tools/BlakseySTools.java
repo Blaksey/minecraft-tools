@@ -1,9 +1,10 @@
 package blaksey.tools;
 
-import blaksey.tools.item.ElementalStaffItem;
-import blaksey.tools.magic.element.frost.IceShard;
 import blaksey.tools.entity.FireElemental;
+import blaksey.tools.item.ElementalStaffItem;
 import blaksey.tools.item.ModItems;
+import blaksey.tools.magic.element.frost.FreezeEffect;
+import blaksey.tools.magic.element.frost.IceShard;
 import blaksey.tools.magic.spell.BeamSpell;
 import blaksey.tools.magic.spell.ChainSpell;
 import blaksey.tools.magic.spell.TornadoSpell;
@@ -29,6 +30,7 @@ public class BlakseySTools implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		FireElemental.initialize();
+		FreezeEffect.initialize();
 		IceShard.initialize();
 		ModItems.initialize();
 		BeamSpell.initialize();

@@ -21,7 +21,7 @@ Damage is in points before armor. These are starting values for testing. The tab
 ### Implementation plan
 
 - [x] 17. Staff, models, recipe, wheel and piercing projectile.
-- [ ] 18. Freeze buildup, thawing and shatter.
+- [x] 18. Freeze buildup, thawing and shatter.
 - [ ] 19. Ice Shard spreads, barrages and explosive variants.
 - [ ] 20–21. Frost Beam combat, then Ice Tornado.
 - [ ] 22–23. Temporary terrain and complete beam effects.
@@ -37,7 +37,7 @@ Chunk 17 passed the offline build and Fabric server settings initialization. Res
 
 **Follow-up.** Only other players receive the launch burst. Snow trails start after two flight ticks. An ice-ball throw now accompanies the chime. Offline build and Fabric server settings initialization passed. The player confirmed clear crosshairs on both staffs but occasionally saw the Frost projectile flash across the screen.
 
-**Shard visibility.** The client hides the caster's own crystal while its interpolated position is within two blocks of the camera. The offline build passed and the jar includes the renderer. In-game verification is pending. Rapid-fire both modes while stationary and flying forward. Check that distant shards appear without a flash and that a wall one block away still receives the impact.
+**Shard visibility.** The client hides the caster's own crystal while its interpolated position is within two blocks of the camera. The offline build passed and the jar includes the renderer. The player confirmed the flash is fixed and reported no lasting effect on landing.
 
 - Stand still and rapid-fire at a distant target in both modes. Check that the crosshair stays clear and compare launch volume against Fireball. A nearby second player should still see the burst.
 
@@ -70,4 +70,27 @@ Chunk 17 passed the offline build and Fabric server settings initialization. Res
 
 ## Freeze and shatter
 
-Build up visible ice layers on enemies. Cracking sounds warn of a shatter that sprays damaging fragments. Frozen terrain could shatter too. Fly across a lake to freeze it, build an ice bridge or defensive wall, solidify flowing lava or encase a village in ice.
+### Chunk 18 — Combat
+
+Only damaging hits advance Frost. Hits rejected during Minecraft's damage immunity window do not build it up. All shard tiers use the same sequence. Each shot remembers its launch mode.
+
+| Mode | First hit | Second hit | Third hit | Shatter bonus and fragment damage | Radius |
+| --- | --- | --- | --- | ---: | ---: |
+| Normal | Chill | Freeze | Shatter | 6 | 3 blocks |
+| Absolute Zero | Freeze | Shatter | New cycle | 10 | 5 blocks |
+
+Chill halves movement speed, flying speed and jump strength for four seconds. Snowflakes mark the target. Freezing reduces those attributes to zero for two seconds, then leaves two seconds of chill. Three bands of blue ice particles and a cracking sound signal the shatter window. Gravity, knockback and attacks still work.
+
+The next damaging shard against a frozen target consumes Frost. Its mode determines the bonus damage and the burst radius. Fragments damage exposed neighbors once without spreading Frost or triggering another shatter. The caster is excluded. Block impacts still give sound and particles only.
+
+**Automated checks.** Offline build and Fabric server settings initialization passed. A temporary check used Minecraft's effect timer with a vanilla effect holder to verify both hit sequences, both shatter profiles and thaw timing across 80 follow-up delays.
+
+**Player testing pending.** Use standard shots about one second apart against a ravager or iron golem in a disposable world.
+
+- Watch for snow, then ice bands and a crack, then a burst. Try Absolute Zero and check for the burst on hit two.
+- Stop after freezing. Check that movement resumes slowly after two seconds and fully after four.
+- Place mobs beside the target and behind a wall. Check exposed neighbors, cover, caster safety and rapid repeated shots. Confirm the crosshair stays clear.
+
+### Future terrain experiments
+
+Fly across a lake to freeze it, build an ice bridge or defensive wall, solidify flowing lava or encase a village in ice. Frozen terrain could shatter too.

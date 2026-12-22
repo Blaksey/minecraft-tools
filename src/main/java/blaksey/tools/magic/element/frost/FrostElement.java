@@ -39,7 +39,7 @@ public final class FrostElement implements Element {
 			case ULTIMATE -> 3;
 		};
 		float damage = 4 + power * 2 + (empowered ? 4 : 0);
-		return new Shot(new IceShard(level, player, damage), empowered ? 2.5 : 1.8, new Spell.Cost(power));
+		return new Shot(new IceShard(level, player, damage, empowered), empowered ? 2.5 : 1.8, new Spell.Cost(power));
 	}
 
 	@Override

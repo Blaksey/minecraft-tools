@@ -40,15 +40,17 @@ public final class IceShard extends Projectile implements ItemSupplier {
 	private final ItemStack crystal = new ItemStack(Items.PRISMARINE_CRYSTALS);
 	private final Set<Integer> pierced = new HashSet<>();
 	private float damage;
+	private boolean empowered;
 
 	private IceShard(EntityType<? extends IceShard> type, Level level) {
 		super(type, level);
 	}
 
-	IceShard(ServerLevel level, Player player, float damage) {
+	IceShard(ServerLevel level, Player player, float damage, boolean empowered) {
 		this(TYPE, level);
 		setOwner(player);
 		this.damage = damage;
+		this.empowered = empowered;
 	}
 
 	@Override
@@ -91,7 +93,7 @@ public final class IceShard extends Projectile implements ItemSupplier {
 			Vec3 hit = box.contains(start) ? start : box.clip(start, end).orElse(null);
 			if (hit != null) {
 				pierced.add(target.getId());
-				if (target.hurtServer(server, damageSources().thrown(this, player), damage)) {
+				if (FreezeEffect.hit(server, player, target, damageSources().thrown(this, player), damage, empowered)) {
 					impact(server, hit);
 				}
 			}
