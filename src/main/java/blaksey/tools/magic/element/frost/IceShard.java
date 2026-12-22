@@ -73,6 +73,10 @@ public final class IceShard extends Projectile implements ItemSupplier {
 		return profile().scale;
 	}
 
+	public boolean isSpear() {
+		return profile() == FrostShot.SPEAR;
+	}
+
 	@Override
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		builder.define(PROFILE, FrostShot.ICICLE.ordinal());

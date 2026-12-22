@@ -101,7 +101,7 @@ The next damaging shard against a frozen target consumes Frost. Its mode determi
 | --- | --- | --- | --- |
 | Normal | Standard | One icicle | Pierces mobs |
 | Normal | Charged tap | Five icicles in a 28° fan | Pierces mobs |
-| Normal | Charged hold | One large spear | 4-block radius |
+| Normal | Charged hold | One rotating, four-finned ice spear | 4-block radius |
 | Absolute Zero | Standard | Three spears in a 12° fan | 2-block radius per spear |
 | Absolute Zero | Charged tap | 13 giant icicles fired together, center plus rings at 7° and 14° | Pierces mobs |
 | Absolute Zero | Charged hold | One blue ice glacier with a sparkling trail | 8-block radius |
@@ -110,7 +110,11 @@ Explosive shots burst on the first mob or solid block. The expanding ring marks 
 
 **Automated checks.** Offline build and Fabric server settings initialization passed. Temporary checks verified all six profiles, the single-projectile volley constructor, 15,984 aiming cases including vertical shots, and 80 freeze timing delays.
 
-**Player testing pending.**
+**First playtest.** The attacks worked well. Projectiles felt slightly slow while moving or flying, but the speed was acceptable. The Normal ultimate resembled a basic shot. The Absolute Zero glacier was easy to distinguish.
+
+**Normal ultimate follow-up.** The new 3D spear points along its flight path. Four swept fins form a rotating star from behind. Speeds, damage, impact radius and the glacier are unchanged. The offline build passed. A temporary geometry check verified a closed 32-face mesh, rear fin visibility and alignment over 13,320 directions. In-game appearance is pending.
+
+- Compare the Normal standard shot with a charged hold while stationary and flying sideways. Check the star from behind, the point from the side and the four-block impact ring. Toggle R and confirm the glacier still looks distinct.
 
 - Fly above a crowd and compare both taps while aiming level and straight down. Check spread, piercing and the center shot.
 - Hit the ground beside mobs with the spear, cluster and glacier. Check radius, shelter behind a wall, intact terrain and caster safety. Overlap the cluster on a fresh ravager. It should freeze once, then shatter on a second damaging cast.

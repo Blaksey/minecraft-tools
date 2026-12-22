@@ -9,10 +9,12 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.entity.state.ThrownItemRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+import org.joml.Quaternionf;
 
 final class IceShardRenderer extends ThrownItemRenderer<IceShard> {
 	private static final class State extends ThrownItemRenderState {
 		float scale;
+		Quaternionf spearRotation;
 	}
 
 	IceShardRenderer(EntityRendererProvider.Context context) {
@@ -27,15 +29,30 @@ final class IceShardRenderer extends ThrownItemRenderer<IceShard> {
 	@Override
 	public void extractRenderState(IceShard shard, ThrownItemRenderState state, float partialTick) {
 		super.extractRenderState(shard, state, partialTick);
-		((State) state).scale = shard.visualScale();
+		State ice = (State) state;
+		ice.scale = shard.visualScale();
+		ice.spearRotation = null;
+		if (shard.isSpear()) {
+			var motion = shard.getDeltaMovement().normalize();
+			ice.spearRotation = new Quaternionf();
+			if (motion.lengthSqr() > 0) {
+				ice.spearRotation.rotationTo(0, 0, 1, (float) motion.x, (float) motion.y, (float) motion.z);
+			}
+			ice.spearRotation.rotateZ(state.ageInTicks * 0.22F);
+		}
 	}
 
 	@Override
 	public void submit(ThrownItemRenderState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
-		float scale = ((State) state).scale;
+		State ice = (State) state;
 		pose.pushPose();
-		pose.scale(scale, scale, scale);
-		super.submit(state, pose, collector, camera);
+		if (ice.spearRotation != null) {
+			pose.rotate(ice.spearRotation);
+			IceSpearModel.submit(pose, collector);
+		} else {
+			pose.scale(ice.scale, ice.scale, ice.scale);
+			super.submit(state, pose, collector, camera);
+		}
 		pose.popPose();
 	}
 
