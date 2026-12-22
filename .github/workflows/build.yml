@@ -6,7 +6,6 @@
 name: build
 on:
   pull_request:
-  push:
   workflow_dispatch:
     inputs:
       publish:
