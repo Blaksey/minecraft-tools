@@ -5,6 +5,7 @@ import blaksey.tools.entity.FireElemental;
 import blaksey.tools.magic.element.FireBeam;
 import blaksey.tools.magic.element.FireElement;
 import blaksey.tools.magic.element.FireTornado;
+import blaksey.tools.magic.element.frost.FrostElement;
 import blaksey.tools.magic.spell.ChainSpell;
 import blaksey.tools.magic.spell.MeteorSpell;
 import blaksey.tools.magic.spell.ProjectileSpell;
@@ -49,6 +50,16 @@ public final class ModItems {
 			BuiltInRegistries.ITEM, STAFF_KEY,
 			new ElementalStaffItem(new Item.Properties().setId(STAFF_KEY).durability(250), FIRE, FIRE_SPELLS));
 
+	private static final ResourceKey<Item> FROST_KEY =
+			ResourceKey.create(Registries.ITEM, BlakseySTools.id("frost_staff"));
+	private static final FrostElement FROST = new FrostElement();
+	private static final SpellBook FROST_SPELLS = new SpellBook(List.of(
+			new SpellBook.Entry(BlakseySTools.id("ice_shard"), new ProjectileSpell(FROST))
+	));
+	public static final Item FROST_STAFF = Registry.register(
+			BuiltInRegistries.ITEM, FROST_KEY,
+			new ElementalStaffItem(new Item.Properties().setId(FROST_KEY).durability(250), FROST, FROST_SPELLS));
+
 	private static final ResourceKey<Item> EGG_KEY =
 			ResourceKey.create(Registries.ITEM, BlakseySTools.id("fire_elemental_spawn_egg"));
 	public static final Item FIRE_ELEMENTAL_SPAWN_EGG = Registry.register(
@@ -59,7 +70,10 @@ public final class ModItems {
 
 	public static void initialize() {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT)
-				.register(output -> output.accept(FIREBALL_STAFF));
+				.register(output -> {
+					output.accept(FIREBALL_STAFF);
+					output.accept(FROST_STAFF);
+				});
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS)
 				.register(output -> output.accept(FIRE_ELEMENTAL_SPAWN_EGG));
 	}

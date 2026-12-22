@@ -4,6 +4,42 @@
 
 **Concept** · Press R to switch between Normal and Absolute Zero. Use B to switch from standard to charged controls. Tap for enhanced or hold for one second and release for ultimate.
 
+## Chunk 17 — First playable Ice Shard
+
+Find Frost Staff in Combat or use `/give @s blakseys-tools:frost_staff`. Craft it diagonally with a stick at bottom left, an amethyst shard in the center and packed ice at top right.
+
+All tiers currently fire one piercing crystal. Each shard can hit each mob once, stops at solid cover and expires after 40 ticks of flight. Normal speed is 1.8 blocks per tick. Absolute Zero uses 2.5. The staff has 250 durability.
+
+| Input | Normal damage | Absolute Zero damage | Survival cost |
+| --- | ---: | ---: | ---: |
+| Standard | 6 | 10 | 1 |
+| Charged tap | 8 | 12 | 2 |
+| Charged hold for 20 ticks and release | 10 | 14 | 3 |
+
+Damage is in points before armor. These are starting values for testing. The tables below describe the planned attacks.
+
+### Implementation plan
+
+- [x] 17. Staff, models, recipe, wheel and piercing projectile.
+- [ ] 18. Freeze buildup, thawing and shatter.
+- [ ] 19. Ice Shard spreads, barrages and explosive variants.
+- [ ] 20–21. Frost Beam combat, then Ice Tornado.
+- [ ] 22–23. Temporary terrain and complete beam effects.
+- [ ] 24–25. Frost Nova, then Blizzard.
+- [ ] 26–27. Glacial Spike and large terrain effects.
+- [ ] 28. Balance and regression checks across both staffs.
+
+### Validation
+
+Chunk 17 passed the offline build and Fabric server settings initialization. Resource JSON parsed and the built jar contains both models, texture, recipe and unlock. Temporary wheel checks matched drawing and hit testing for one and five spells at six sizes.
+
+**Player testing pending.** In a disposable world, try the following.
+
+- Line up two mobs, a solid wall and a third mob. Both exposed mobs should take damage once per shard. The wall and third mob should remain intact. Repeat rapidly while flying.
+- Press R for a blue tint and faster shot. Toggle B independently. Check tap and hold, including the ready message and sound after one second.
+- G should show Ice Shard with shortcut 1. V and Shift + V should keep it selected. Switch to Fireball and check all five wheel shortcuts and a normal Fireball cast. Reload and verify each staff kept its settings.
+- Craft the staff and check the costs above in Survival. Creative should preserve durability.
+
 ## Normal
 
 | Spell | Right-click | Shift + right-click or B on, tap | Charged right-click |

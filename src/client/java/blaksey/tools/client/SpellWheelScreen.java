@@ -141,6 +141,7 @@ final class SpellWheelScreen extends Screen {
 		gui.centeredText(font, name, cx, cy - radius - 17, 0xFFFFDA7B);
 		gui.centeredText(font, Component.translatable("screen.blakseys-tools.equipped"), cx, cy - 10, 0xFF81E8D5);
 		gui.centeredText(font, Integer.toString(active + 1), cx, cy + 2, 0xFFFFFFFF);
-		gui.centeredText(font, Component.translatable("screen.blakseys-tools.hint"), cx, cy + radius + 9, 0xFFE1D7EF);
+		gui.centeredText(font, Component.translatable("screen.blakseys-tools.hint",
+				entries.size() == 1 ? "1" : "1–" + entries.size()), cx, cy + radius + 9, 0xFFE1D7EF);
 	}
 }

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  F",
+    " G ",
+    "B  "
+  ],
+  "key": {
+    "F": "minecraft:packed_ice",
+    "G": "minecraft:amethyst_shard",
+    "B": "minecraft:stick"
+  },
+  "result": {
+    "id": "blakseys-tools:frost_staff"
+  }
+}

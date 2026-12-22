@@ -8,6 +8,7 @@ import blaksey.tools.ToggleChargePayload;
 import blaksey.tools.ToggleStaffPayload;
 import blaksey.tools.entity.FireElemental;
 import blaksey.tools.item.ElementalStaffItem;
+import blaksey.tools.magic.element.frost.IceShard;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -17,11 +18,14 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 
 public class BlakseySToolsClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, FireElemental.TYPE, FireElementalRenderer::new);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, IceShard.TYPE,
+				context -> new ThrownItemRenderer<>(context, 1.4F, true));
 		ClientPlayNetworking.registerGlobalReceiver(FireBeamPayload.TYPE,
 				(frame, context) -> BeamParticles.draw(context.client(), frame));
 		ClientPlayNetworking.registerGlobalReceiver(FireTornadoPayload.TYPE,

@@ -1,8 +1,8 @@
 # Elemental staff roadmap
 
-**Playable today** — [Fireball Staff](staffs/fireball.md) has five spells and 30 casts. Chunks 1–16 are implemented. The B toggle, one-second charge and stronger Inferno terrain effects have passed player testing.
+**Playable today** — [Fireball Staff](staffs/fireball.md) has five spells and 30 casts. The B toggle, one-second charge and stronger Inferno terrain effects have passed player testing. [Frost Staff](staffs/frost.md) has its first piercing Ice Shard ready for playtesting in Chunk 17.
 
-Each staff page has two spell tables. Three tiers across two modes give six casts per spell. Six spells on each of eight staffs would give 288 casts before combinations. Volcano and the seven other staffs are proposals.
+Each staff page has two spell tables. Three tiers across two modes give six casts per spell. Six spells on each of eight staffs would give 288 casts before combinations. Unimplemented spells are proposals.
 
 ## Staff designs
 
@@ -12,7 +12,7 @@ Follow a staff name for its spell tables and signature mechanic. Destruction, bu
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [Fireball](staffs/fireball.md) | Inferno | Combustion | 5 | 1 | 2 | Implemented |
 | [Lightning](staffs/lightning.md) | Tempest | Overcharge | 4 | 1 | 3 | Medium |
-| [Frost](staffs/frost.md) | Absolute Zero | Freeze and shatter | 3 | 5 | 2 | Medium |
+| [Frost](staffs/frost.md) | Absolute Zero | Freeze and shatter | 3 | 5 | 2 | In progress |
 | [Wind](staffs/wind.md) | Hurricane | Momentum | 3 | 1 | 5 | Medium |
 | [Earth](staffs/earth.md) | Worldbreaker | Terrain sculpting | 4 | 5 | 3 | High |
 | [Water](staffs/water.md) | Tsunami | Fluid manipulation | 3 | 3 | 4 | High |
@@ -87,6 +87,8 @@ These experiments depend on both elements being available.
 
 ## Where to make changes
 
+Keep shared casting and targeting in `magic/spell/` and the common `Element` contract in `magic/element/`. Group each new element's implementations together, starting with `magic/element/frost/`. Existing Fire classes stay in place for now. Keep rendering in the client source set.
+
 - [BeamSpell](../src/main/java/blaksey/tools/magic/spell/BeamSpell.java) controls timing, targeting and cover. [BeamShape](../src/main/java/blaksey/tools/magic/spell/BeamShape.java) handles hitboxes. [FireBeam](../src/main/java/blaksey/tools/magic/element/FireBeam.java) sets range, spread, damage and ignition.
 
 - [SpellBook](../src/main/java/blaksey/tools/magic/spell/SpellBook.java) handles selection. Add playable spells in order in [ModItems](../src/main/java/blaksey/tools/item/ModItems.java). Keep IDs stable across saves.
@@ -129,6 +131,10 @@ anything that needs another pass.
 - [x] 16. Add terrain carving to Solar Annihilation. Cut a five-block-wide tunnel (later widened to seven), preserve unbreakable blocks, respect mob griefing and limit work per tick.
 
 See [Fireball spell checks](staffs/fireball.md#balance-and-playtests) for attack profiles, costs and terrain checks.
+
+## Phase 3 — Frost Staff
+
+- [x] 17. Register Frost Staff and launch piercing Ice Shards in both modes. See the [Frost guide](staffs/frost.md) for balance, checks and planned spells.
 
 ## Spell selection checks
 
