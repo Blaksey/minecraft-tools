@@ -33,7 +33,7 @@ anything that needs another pass.
 | --- | --- | --- |
 | Hold right-click | Flamethrower, a widening 12-block cone | Solar Beam, a concentrated 48-block ray |
 | Sneak and tap | Wide, short-range fire burst | Piercing beam through multiple enemies |
-| Sneak and charge for two seconds | Large area blast | Solar Annihilation, a five-second sweeping ray |
+| Sneak and charge for one second | Large area blast | Solar Annihilation, a five-second sweeping ray |
 
 Standard casts ignite targets without directly breaking terrain.
 Reuse the targeting and timing for freeze rays, electric arcs, pressure beams
@@ -73,12 +73,12 @@ Future spell ideas include novas (fire shockwave, flash freeze, thunderclap).
 | R | Toggle empowered mode (Inferno for fire) | Current |
 | Right-click | Standard cast, hold for Flame Beam | Current |
 | Sneak + release before the ready cue | Enhanced cast | Current |
-| Sneak + hold for 40 ticks, then release | Ultimate cast | Current |
+| Sneak + hold for 20 ticks, then release | Ultimate cast | Current |
 | V / Shift + V | Next / previous spell | Current |
 | G | Open or dismiss the spell wheel | Current |
 
 All staff spells can be recast without a spell cooldown. Ultimate casts still
-require a two-second charge. Each successful cast costs durability in Survival.
+require a one-second charge. Each successful cast costs durability in Survival.
 
 ## Spell selection checks
 
@@ -122,7 +122,7 @@ Damage is before defenses. Sustained attacks pulse every half-second. Dry target
 that take fire damage burn for three seconds in normal mode or five in Inferno.
 
 - Sweep across a group, then line up two mobs in Inferno. Check that the first shields the second.
-- Test the two-second cue, charging particles, impact sparks and sustained audio. Compare a quick piercing shot to the standard ray.
+- Test the one-second cue, charging particles, impact sparks and sustained audio. Compare a quick piercing shot to the standard ray.
 - Charge in Inferno and release. Sweep across several targets. Verify the effect stops after five seconds or when switching slots, changing spells or modes, or starting a new cast.
 - Release, swap slots and try the offhand. The stream should stop without firing a charged attack. Existing burns can continue.
 - Standard streams cost one point at the start of each second in Survival. Enhanced and ultimate casts charge once on release. Creative preserves durability.
@@ -135,7 +135,7 @@ removes blocks without direct item drops. Fire may spread beyond the beam path.
 
 - Aim the standard and enhanced casts at wood and stone. Flammable faces can catch fire. Neither cast cuts blocks directly.
 - Charge in normal mode and fire at a wall. Check for a shallow cross-shaped cut of up to five blocks.
-- In Inferno, hold sneak and right-click for two seconds, then release. Aim steadily at solid stone to bore a rounded five-block-wide tunnel. Sweep sideways to cut a shallower trench. Look for sparks, embers and patches of fire.
+- In Inferno, hold sneak and right-click for one second, then release. Aim steadily at solid stone to bore a rounded five-block-wide tunnel. Sweep sideways to cut a shallower trench. Look for sparks, embers and patches of fire.
 - Put obsidian, bedrock or a chest in the center of the path. A protected center stops the cut. Individual protected cells on the perimeter are skipped. Fluid-filled blocks are also skipped.
 - Repeat with mob griefing off. Beams should still hurt entities but leave the terrain intact and start no ground fires.
 
@@ -161,7 +161,7 @@ are excluded from selection but can still take blast damage.
 | Inferno | Cascade | 18 | 3 | 14 | 5 | 20 |
 
 - Fire at empty ground. Expect one impact and no jumps. Try a wall between groups.
-- Charge for two seconds and check for the Cascade cue and branching bursts.
+- Charge for one second and check for the Cascade cue and branching bursts.
 - Only Cascade directly breaks blocks. Ground fire and destruction require mob griefing.
 - Repeat casts without a cooldown. Confirm each cast costs durability once and all chains end.
 
@@ -185,7 +185,7 @@ level. Radius and height are in blocks per funnel. Costs apply once per cast.
 - Watch a single funnel from the side. Follow a bright ember as it moves around the axis, rises and fades. [TornadoEmber](../src/client/java/blaksey/tools/client/TornadoEmber.java) controls the visual motion.
 - Try a group of mobs on flat ground. Check inward pull, rotation, lift and release when the funnel passes or expires. Players should stay outside the wind effect.
 - Check that dry, fire-vulnerable mobs ignite. Standard casts leave no fire trail. Enhanced and ultimate casts can light the ground when mob griefing is enabled.
-- Check the two-second Firestorm cue and watch the funnels spread into a fan. Compare frame rate in both modes.
+- Check the one-second Firestorm cue and watch the funnels spread into a fan. Compare frame rate in both modes.
 - Try one-block slopes, a solid wall and a cliff. Funnels should climb small steps and stop at walls or steep drops. Blocked casts should cost nothing.
 - Switch back to Meteor and Fireball. Check their charge cues and persistence across reloads.
 
@@ -204,7 +204,7 @@ ignite and break terrain when mob griefing is enabled.
 | Inferno | Enhanced | 7 | 10 | 4 | 12 |
 | Inferno | Ultimate | 13 | 16 | 6 | 24 |
 
-- Check the center strike on flat ground, then watch the shower spread outward. The charge cue should say “Meteor barrage ready!” after two seconds.
+- Check the center strike on flat ground, then watch the shower spread outward. The charge cue should say “Meteor barrage ready!” after one second.
 - Aim into empty sky. Expect a hint and no durability cost. Dimensions with ceilings also reject casts.
 - Try a roof and a hillside. Meteors fall from above the surface. Height limits and terrain can change impact order. Unloaded outer columns are skipped.
 - Switch back to Fireball and verify the original shots and charge cue.
@@ -225,7 +225,7 @@ from a distance. Fire can spread even when a blast leaves blocks intact.
 | Inferno | Ultimate | Cataclysm | 16 | 16 | Yes |
 
 - Check old and freshly crafted staffs, both hands, the crimson tint and mode persistence.
-- Check the ready cue at two seconds and one projectile per release.
+- Check the ready cue at one second and one projectile per release.
 - Shoot a canopy from above. Fire Splash should ignite the struck face when fire can survive there.
 - Check exposed and sheltered mobs. Normal blasts ignite for 4 seconds and Inferno blasts for 12.
 - Disable mob griefing and confirm staff explosions preserve blocks and skip ground fires.

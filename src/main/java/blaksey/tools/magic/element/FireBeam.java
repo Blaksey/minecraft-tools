@@ -51,9 +51,10 @@ public final class FireBeam implements BeamSpell.Effects {
 	@Override
 	public void charge(ServerLevel level, Player player, int elapsed, boolean empowered) {
 		Vec3 focus = player.getEyePosition().add(player.getLookAngle().scale(1.2)).add(0, -0.25, 0);
-		if (elapsed < CastTier.CHARGE_TICKS && elapsed % 10 == 5) {
+		int interval = CastTier.CHARGE_TICKS / 4;
+		if (elapsed < CastTier.CHARGE_TICKS && elapsed % interval == interval / 2) {
 			level.playSound(null, focus.x, focus.y, focus.z, SoundEvents.RESPAWN_ANCHOR_CHARGE,
-					SoundSource.PLAYERS, 0.25F, 0.65F + elapsed * 0.025F);
+					SoundSource.PLAYERS, 0.25F, 0.65F + (float) elapsed / CastTier.CHARGE_TICKS);
 		}
 		if (elapsed % 2 == 0) {
 			level.sendParticles(ParticleTypes.ENCHANT, focus.x, focus.y, focus.z, 5, 0.65, 0.55, 0.65, 0.8);
