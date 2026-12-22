@@ -67,9 +67,7 @@ public final class FireElement implements Element {
 
 	@Override
 	public void playCastEffects(ServerLevel server, Player player, Vec3 direction, CastTier tier, boolean inferno) {
-		Vec3 burst = player.getEyePosition().add(direction.scale(0.9));
-		server.sendParticles(ParticleTypes.FLAME, burst.x, burst.y, burst.z,
-				inferno ? 24 : 6, 0.12, 0.12, 0.12, 0.02);
+		Element.showLaunchToOthers(server, player, direction, ParticleTypes.FLAME, inferno ? 24 : 6, 0.02);
 		server.playSound(null, player.getX(), player.getY(), player.getZ(),
 				SoundEvents.GHAST_SHOOT, SoundSource.PLAYERS, 1.0F, !inferno && tier == CastTier.STANDARD ? 1.0F : 0.7F);
 	}

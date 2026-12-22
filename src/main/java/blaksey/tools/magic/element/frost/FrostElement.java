@@ -44,10 +44,11 @@ public final class FrostElement implements Element {
 
 	@Override
 	public void playCastEffects(ServerLevel level, Player player, Vec3 direction, CastTier tier, boolean empowered) {
-		Vec3 muzzle = player.getEyePosition().add(direction.scale(0.9));
-		level.sendParticles(empowered ? ParticleTypes.END_ROD : ParticleTypes.SNOWFLAKE,
-				muzzle.x, muzzle.y, muzzle.z, empowered ? 16 : 8, 0.12, 0.12, 0.12, 0.04);
-		level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME,
-				SoundSource.PLAYERS, 1.2F, empowered ? 0.65F : 1.35F);
+		Element.showLaunchToOthers(level, player, direction,
+				empowered ? ParticleTypes.END_ROD : ParticleTypes.SNOWFLAKE, empowered ? 16 : 8, 0.04);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ICE_BALL_THROW,
+				SoundSource.PLAYERS, 1.0F, empowered ? 0.75F : 1.0F);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME,
+				SoundSource.PLAYERS, 1.2F, empowered ? 0.85F : 1.2F);
 	}
 }

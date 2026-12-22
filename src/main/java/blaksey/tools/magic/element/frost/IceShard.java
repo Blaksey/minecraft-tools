@@ -65,7 +65,10 @@ public final class IceShard extends Projectile implements ItemSupplier {
 		Vec3 start = position();
 		Vec3 next = start.add(getDeltaMovement());
 		if (level().isClientSide()) {
-			level().addParticle(ParticleTypes.SNOWFLAKE, start.x, start.y, start.z, 0, 0, 0);
+			// Leave the first two flight segments clear of lingering snow.
+			if (tickCount > 2) {
+				level().addParticle(ParticleTypes.SNOWFLAKE, start.x, start.y, start.z, 0, 0, 0);
+			}
 			setPos(next);
 			return;
 		}

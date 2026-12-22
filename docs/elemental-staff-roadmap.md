@@ -135,6 +135,7 @@ See [Fireball spell checks](staffs/fireball.md#balance-and-playtests) for attack
 ## Phase 3 — Frost Staff
 
 - [x] 17. Register Frost Staff and launch piercing Ice Shards in both modes. See the [Frost guide](staffs/frost.md) for balance, checks and planned spells.
+- [x] Keep projectile launch bursts out of the caster's view with `Element.showLaunchToOthers`. Retest stationary aiming with Frost and Fireball.
 
 ## Spell selection checks
 

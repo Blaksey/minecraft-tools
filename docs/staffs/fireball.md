@@ -160,3 +160,7 @@ from a distance. Fire can spread even when a blast leaves blocks intact.
 - Shoot a canopy from above. Fire Splash should ignite the struck face when fire can survive there.
 - Check exposed and sheltered mobs. Normal blasts ignite for 4 seconds and Inferno blasts for 12.
 - Disable mob griefing and confirm staff explosions preserve blocks and skip ground fires.
+
+### Launch visibility after Chunk 17
+
+Standing still during a shot made the flame burst obstruct aim. Fireball and Chain Explosion now show launch bursts only to other players. Offline build and Fabric server settings initialization passed. Retest repeated stationary shots in Normal and Inferno, checking aim, sound and impacts. In-game results pending.

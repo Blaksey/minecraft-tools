@@ -33,7 +33,11 @@ Damage is in points before armor. These are starting values for testing. The tab
 
 Chunk 17 passed the offline build and Fabric server settings initialization. Resource JSON parsed and the built jar contains both models, texture, recipe and unlock. Temporary wheel checks matched drawing and hit testing for one and five spells at six sizes.
 
-**Player testing pending.** In a disposable world, try the following.
+**First playtest.** Standing still during a cast obscured the target, especially with Frost. Moving sideways helped. The chime was difficult to hear beside Fireball.
+
+**Follow-up.** Only other players receive the launch burst. Snow trails start after two flight ticks. An ice-ball throw now accompanies the chime. Offline build and Fabric server settings initialization passed. In-game verification is pending.
+
+- Stand still and rapid-fire at a distant target in both modes. Check that the crosshair stays clear and compare launch volume against Fireball. A nearby second player should still see the burst.
 
 - Line up two mobs, a solid wall and a third mob. Both exposed mobs should take damage once per shard. The wall and third mob should remain intact. Repeat rapidly while flying.
 - Press R for a blue tint and faster shot. Toggle B independently. Check tap and hold, including the ready message and sound after one second.
