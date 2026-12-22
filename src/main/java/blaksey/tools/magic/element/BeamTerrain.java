@@ -17,8 +17,9 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 final class BeamTerrain {
-	// One five-wide slice has 21 cells. Bound total edits even with simultaneous casts.
-	private static final int MAX_EDITS = 88;
+	// Allow four seven-wide slices per tick, each with 45 cells and one ignition.
+	private static final int SOLAR_EDITS = 46;
+	private static final int MAX_EDITS = 4 * SOLAR_EDITS;
 	private static final Map<ServerLevel, Budget> BUDGETS = new WeakHashMap<>();
 
 	private BeamTerrain() {}
@@ -60,13 +61,13 @@ final class BeamTerrain {
 			return;
 		}
 
-		if (!budget.reserve(level.getGameTime(), solar ? 22 : 6)) {
+		if (!budget.reserve(level.getGameTime(), solar ? SOLAR_EDITS : 6)) {
 			return;
 		}
 		// Only cut the first visible layer. The next aim sample must hit a new surface.
 		Direction.Axis axis = solar ? Direction.getApproximateNearest(player.getLookAngle()).getAxis()
 				: hit.getDirection().getAxis();
-		int radius = solar ? 2 : 1;
+		int radius = solar ? 3 : 1;
 		for (int u = -radius; u <= radius; u++) {
 			for (int v = -radius; v <= radius; v++) {
 				if (!inSlice(u, v, solar)) {
@@ -87,7 +88,7 @@ final class BeamTerrain {
 	}
 
 	static boolean inSlice(int u, int v, boolean solar) {
-		return u * u + v * v <= (solar ? 5 : 1);
+		return u * u + v * v <= (solar ? 13 : 1);
 	}
 
 	static BlockPos offset(BlockPos center, Direction.Axis axis, int u, int v) {

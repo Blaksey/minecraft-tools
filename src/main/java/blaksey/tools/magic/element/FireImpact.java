@@ -16,6 +16,9 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 public final class FireImpact {
+	// Aim for twice the crater volume. Actual block loss depends on blast resistance.
+	private static final float INFERNO_POWER_SCALE = (float) Math.cbrt(2.0);
+
 	private FireImpact() {}
 
 	public static void igniteSplash(LargeFireball fireball, HitResult hit) {
@@ -44,8 +47,11 @@ public final class FireImpact {
 
 	public static void explode(ServerLevel level, Entity source, Vec3 center, int explosionPower,
 			boolean inferno, boolean destructive) {
+		boolean griefing = level.getGameRules().get(GameRules.MOB_GRIEFING);
+		boolean breaksBlocks = griefing && destructive;
+		float power = inferno && breaksBlocks ? explosionPower * INFERNO_POWER_SCALE : explosionPower;
 		// Check exposure before the blast can remove cover.
-		double radius = explosionPower * 2.0;
+		double radius = power * 2.0;
 		AABB area = AABB.ofSize(center, radius * 2, radius * 2, radius * 2);
 		for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, area)) {
 			if (target.distanceToSqr(center) <= radius * radius && !target.isSpectator()
@@ -55,8 +61,7 @@ public final class FireImpact {
 			}
 		}
 
-		boolean griefing = level.getGameRules().get(GameRules.MOB_GRIEFING);
-		level.explode(source, center.x, center.y, center.z, explosionPower, griefing,
-				griefing && destructive ? Level.ExplosionInteraction.MOB : Level.ExplosionInteraction.NONE);
+		level.explode(source, center.x, center.y, center.z, power, griefing,
+				breaksBlocks ? Level.ExplosionInteraction.MOB : Level.ExplosionInteraction.NONE);
 	}
 }
