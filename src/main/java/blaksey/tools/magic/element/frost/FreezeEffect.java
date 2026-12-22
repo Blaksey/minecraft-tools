@@ -46,11 +46,16 @@ public final class FreezeEffect extends MobEffect {
 	// Keep the shatter bonus in the direct hit so vanilla damage immunity cannot swallow a second hit.
 	public static boolean hit(ServerLevel level, Player caster, LivingEntity target, DamageSource source,
 			float damage, boolean empowered) {
+		return hit(level, caster, target, source, damage, empowered, false);
+	}
+
+	static boolean hit(ServerLevel level, Player caster, LivingEntity target, DamageSource source,
+			float damage, boolean empowered, boolean instantFreeze) {
 		if (target == caster || (target instanceof Player other && !caster.canHarmPlayer(other))) {
 			return false;
 		}
 		var current = target.getEffect(FROST);
-		FrostHit hit = FrostHit.next(current, empowered);
+		FrostHit hit = FrostHit.next(current, empowered, instantFreeze);
 		if (!target.hurtServer(level, source, damage + hit.bonus())) {
 			return false;
 		}

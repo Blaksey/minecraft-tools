@@ -16,14 +16,15 @@ Chunk 17 started with a single piercing crystal for each input. Chunk 19 adds th
 | Charged tap | 8 | 12 | 2 |
 | Charged hold for 20 ticks and release | 10 | 14 | 3 |
 
-Damage is in points before armor and shatter bonuses. Ice Shard is implemented. Other spells in the design tables are proposals.
+Damage is in points before armor and shatter bonuses. Ice Shard and Frost Beam combat are implemented. The design tables include future spells and terrain effects.
 
 ### Implementation plan
 
 - [x] 17. Staff, models, recipe, wheel and piercing projectile.
 - [x] 18. Freeze buildup, thawing and shatter.
 - [x] 19. Ice Shard spreads, barrages and explosive variants.
-- [ ] 20–21. Frost Beam combat, then Ice Tornado.
+- [x] 20. Frost Beam combat.
+- [ ] 21. Ice Tornado.
 - [ ] 22–23. Temporary terrain and complete beam effects.
 - [ ] 24–25. Frost Nova, then Blizzard.
 - [ ] 26–27. Glacial Spike and large terrain effects.
@@ -43,7 +44,7 @@ Chunk 17 passed the offline build and Fabric server settings initialization. Res
 
 - Line up two mobs, a solid wall and a third mob. Both exposed mobs should take damage once per shard. The wall and third mob should remain intact. Repeat rapidly while flying.
 - Press R for a blue tint and faster shot. Toggle B independently. Check tap and hold, including the ready message and sound after one second.
-- G should show Ice Shard with shortcut 1. V and Shift + V should keep it selected. Switch to Fireball and check all five wheel shortcuts and a normal Fireball cast. Reload and verify each staff kept its settings.
+- G should show Ice Shard with shortcut 1 and Frost Beam with shortcut 2. V and Shift + V should switch between them. Switch to Fireball and check all five wheel shortcuts and a normal Fireball cast. Reload and verify each staff kept its settings.
 - Craft the staff and check the costs above in Survival. Creative should preserve durability.
 
 ## Normal
@@ -126,6 +127,30 @@ Explosive shots burst on the first mob or solid block. The expanding ring marks 
 The player reported that shards disappear around 15–20 blocks away while distant impacts still register. Minecraft bases rendering on the 0.2-block hitbox, giving a base cutoff of 12.8 blocks before view scaling. Increasing the model size alone does not change this. The default tracking range is five chunks.
 
 Later, evaluate an Ice Shard render-distance override and server tracking range against the 40-tick flight distances (72 blocks Normal, 100 Absolute Zero). Keep near-camera hiding and collision unchanged. Test distant impacts, moving casters and repeated barrages at several entity distance settings.
+
+## Chunk 20 — Frost Beam combat
+
+Press V from Ice Shard or open G and press 2. The saved spell ID is `blakseys-tools:frost_beam`. Ice Shard remains first. Charge for 20 ticks to see the ready message and hear the release cue. The two charging sparks converge below the crosshair.
+
+| Mode | Input | Attack | Range | End radius | Damage per pulse | Survival cost |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| Normal | Hold standard | Stream stops at first target | 24 | 0 | 3 | 1 per second started |
+| Normal | Charged tap | Piercing freeze ray | 40 | 0 | 7 | 3 |
+| Normal | Charged hold | Encase exposed mobs in a cone | 24 | 6 | 10 | 6 |
+| Absolute Zero | Hold standard | Piercing freezing stream | 40 | 0 | 5 | 1 per second started |
+| Absolute Zero | Charged tap | Wide freezing wave | 28 | 8 | 12 | 5 |
+| Absolute Zero | Charged hold | Absolute Freeze, four-second sweep | 48 | 3 | 8 | 16 |
+
+Ranges and radii are in blocks. A zero radius is a precise ray. Held beams and the sweep pulse every ten ticks, starting immediately. Other charged releases pulse once. Normal standard builds chill, freeze and shatter. Charged hits and Absolute Zero freeze immediately. Any damaging pulse on a frozen target shatters it, including targets frozen by Ice Shard. Encasement uses the existing ice bands. Water, walls and glaciers are planned for Chunks 22–23. Tune combat in [FrostBeam](../../src/main/java/blaksey/tools/magic/element/frost/FrostBeam.java).
+
+**Automated checks.** Offline build and Fabric server settings initialization passed. Temporary checks covered six profiles per element, charge timing, 360 beam directions, freeze and shatter transitions, twelve beam packet round trips, Ice Shard aiming and two- and five-spell wheel layouts at six sizes.
+
+**Player testing pending.**
+
+- Hold the stream on a ravager and release. Aim should track while flying, damage should stop on release and sound should fade promptly. Check for clear aim while looking down.
+- Line up mobs with a wall behind them. Compare the Normal stream with the piercing tap. Check that the wall protects a mob behind it. Sweep both wide attacks over a crowd.
+- Charge Absolute Freeze, release and steer for four seconds. Switch slots or spells mid-sweep to stop it. Verify no terrain changes and compare Survival costs with Creative.
+- Freeze with Ice Shard and finish with Frost Beam. Reload with Beam selected and check R and B. Retest Flame Beam with both held modes, charged attacks and Solar Annihilation, including the Fire Elemental's beam visuals and sound.
 
 ### Future terrain experiments
 

@@ -1,6 +1,6 @@
 package blaksey.tools.client;
 
-import blaksey.tools.FireBeamPayload;
+import blaksey.tools.BeamPayload;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
@@ -13,29 +13,36 @@ import net.minecraft.sounds.SoundSource;
 final class BeamSound extends AbstractTickableSoundInstance {
 	private static final Map<Integer, BeamSound> ACTIVE = new HashMap<>();
 	private final ClientLevel level;
-	private final boolean solar;
+	private final BeamPayload.Style style;
 	private int remaining;
 
-	private BeamSound(ClientLevel level, boolean solar, SoundSource source) {
-		super(solar ? SoundEvents.BEACON_AMBIENT : SoundEvents.FIRE_AMBIENT,
-				source, SoundInstance.createUnseededRandom());
+	private BeamSound(ClientLevel level, BeamPayload.Style style, SoundSource source) {
+		super(switch (style) {
+			case FIRE -> SoundEvents.FIRE_AMBIENT;
+			case SOLAR -> SoundEvents.BEACON_AMBIENT;
+			case FROST, ABSOLUTE_ZERO -> SoundEvents.ICE_CRYSTAL_AMBIENT;
+		}, source, SoundInstance.createUnseededRandom());
 		this.level = level;
-		this.solar = solar;
+		this.style = style;
 		looping = true;
 		volume = 0.7F;
-		pitch = solar ? 1.35F : 0.85F;
+		pitch = switch (style) {
+			case FIRE -> 0.85F;
+			case SOLAR -> 1.35F;
+			case FROST -> 1.25F;
+			case ABSOLUTE_ZERO -> 0.75F;
+		};
 	}
 
-	static void refresh(Minecraft client, FireBeamPayload frame) {
+	static void refresh(Minecraft client, BeamPayload frame) {
 		BeamSound sound = ACTIVE.get(frame.caster());
-		boolean solar = frame.radius() == 0;
-		boolean start = sound == null || sound.isStopped() || sound.solar != solar || sound.level != client.level;
+		boolean start = sound == null || sound.isStopped() || sound.style != frame.style() || sound.level != client.level;
 		if (start) {
 			if (sound != null) {
 				sound.stop();
 			}
 			var caster = client.level.getEntity(frame.caster());
-			sound = new BeamSound(client.level, solar, caster == null ? SoundSource.PLAYERS : caster.getSoundSource());
+			sound = new BeamSound(client.level, frame.style(), caster == null ? SoundSource.PLAYERS : caster.getSoundSource());
 			ACTIVE.put(frame.caster(), sound);
 		}
 		sound.x = frame.origin().x;

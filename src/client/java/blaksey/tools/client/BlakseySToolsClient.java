@@ -1,7 +1,7 @@
 package blaksey.tools.client;
 
 import blaksey.tools.CycleSpellPayload;
-import blaksey.tools.FireBeamPayload;
+import blaksey.tools.BeamPayload;
 import blaksey.tools.FireTornadoPayload;
 import blaksey.tools.FrostPayload;
 import blaksey.tools.SelectSpellPayload;
@@ -25,7 +25,7 @@ public class BlakseySToolsClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, FireElemental.TYPE, FireElementalRenderer::new);
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, IceShard.TYPE, IceShardRenderer::new);
-		ClientPlayNetworking.registerGlobalReceiver(FireBeamPayload.TYPE,
+		ClientPlayNetworking.registerGlobalReceiver(BeamPayload.TYPE,
 				(frame, context) -> BeamParticles.draw(context.client(), frame));
 		ClientPlayNetworking.registerGlobalReceiver(FireTornadoPayload.TYPE,
 				(frame, context) -> TornadoEmber.spawn(context.client(), frame));

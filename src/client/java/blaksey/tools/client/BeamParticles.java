@@ -1,6 +1,6 @@
 package blaksey.tools.client;
 
-import blaksey.tools.FireBeamPayload;
+import blaksey.tools.BeamPayload;
 import blaksey.tools.magic.CastTier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -8,16 +8,16 @@ import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.level.ParticleStatus;
 import net.minecraft.world.phys.Vec3;
 
 final class BeamParticles {
 	private static final Identifier FLAME = Identifier.withDefaultNamespace("flame");
 	private static final Identifier GLOW = Identifier.withDefaultNamespace("glow");
+	private static final Identifier ICE = Identifier.withDefaultNamespace("generic_7");
 
 	private BeamParticles() {}
 
-	static void draw(Minecraft client, FireBeamPayload frame) {
+	static void draw(Minecraft client, BeamPayload frame) {
 		if (client.level == null) {
 			return;
 		}
@@ -28,7 +28,9 @@ final class BeamParticles {
 		}
 		boolean ray = frame.radius() == 0;
 		boolean ultimate = frame.tier() == CastTier.ULTIMATE.ordinal();
-		boolean sustained = frame.tier() == CastTier.STANDARD.ordinal() || (ultimate && ray);
+		boolean frost = frame.style() == BeamPayload.Style.FROST || frame.style() == BeamPayload.Style.ABSOLUTE_ZERO;
+		boolean sustained = frame.tier() == CastTier.STANDARD.ordinal()
+				|| (ultimate && (frame.style() == BeamPayload.Style.SOLAR || frame.style() == BeamPayload.Style.ABSOLUTE_ZERO));
 		if (sustained) {
 			BeamSound.refresh(client, frame);
 		}
@@ -47,7 +49,9 @@ final class BeamParticles {
 		Vec3 right = forward.cross(reference).normalize();
 		Vec3 up = right.cross(forward);
 		Vec3 muzzle = frame.origin().subtract(up.scale(0.27)).add(right.scale(0.18));
-		if (ray) {
+		if (frost) {
+			drawFrost(client, frame, atlas.getSprite(ICE), glow, muzzle, right, up, length, detail, sustained);
+		} else if (ray) {
 			float width = ultimate ? 0.46F : sustained ? 0.13F : 0.25F;
 			int life = sustained ? 3 : 7;
 			double phase = client.level.getGameTime() * 0.45;
@@ -81,11 +85,40 @@ final class BeamParticles {
 						spread < 0.5 ? 0xFFFFC2 : 0xFF832A, 1, life);
 			}
 		}
-		if (frame.impact()) {
+		if (frame.impact() && (!frost || length > 1.6)) {
 			for (int i = 0; i < (ultimate ? 28 : 12) / detail; i++) {
 				Vec3 velocity = new Vec3(random.nextDouble() - 0.5, random.nextDouble(),
 						random.nextDouble() - 0.5).scale(0.32).subtract(forward.scale(0.12));
-				spark(client, glow, frame.end(), velocity, 0.09F, 0xFFD04A, 1, 7);
+				spark(client, glow, frame.end(), velocity, 0.09F, frost ? 0x92F6FF : 0xFFD04A, 1, 7);
+			}
+		}
+	}
+
+	private static void drawFrost(Minecraft client, BeamPayload frame, TextureAtlasSprite ice, TextureAtlasSprite glow,
+			Vec3 muzzle, Vec3 right, Vec3 up, double length, int detail, boolean sustained) {
+		boolean zero = frame.style() == BeamPayload.Style.ABSOLUTE_ZERO;
+		int life = sustained ? 3 : 9;
+		int arms = frame.radius() > 0 ? 6 : 2;
+		double phase = client.level.getGameTime() * 0.32;
+		double start = client.player != null && client.player.getId() == frame.caster() ? 1.6 : 0.4;
+		double step = 0.24 * detail;
+		for (int sample = 0; start + sample * step < length; sample++) {
+			double d = start + sample * step;
+			double t = d / length;
+			Vec3 center = muzzle.lerp(frame.end(), t);
+			float width = (float) Math.min(d * 0.045, sustained && !zero ? 0.1 : 0.18);
+			spark(client, glow, center, Vec3.ZERO, width * 1.8F, zero ? 0x478BFF : 0x48EFFF, 0.65F, life);
+			spark(client, glow, center, Vec3.ZERO, width, 0xEEFFFF, 1, life);
+			if (arms == 6 && sample % 2 != 0) {
+				continue;
+			}
+			for (int i = 0; i < arms; i++) {
+				double angle = phase - d * (arms == 2 ? 1.45 : 0.35) + i * Math.TAU / arms;
+				Vec3 radial = right.scale(Math.cos(angle)).add(up.scale(Math.sin(angle)));
+				double radius = arms == 2 ? width * (zero ? 3.2 : 2.3) : frame.radius() * t;
+				Vec3 point = center.add(radial.scale(radius));
+				spark(client, ice, point, Vec3.ZERO, arms == 2 ? width * 0.6F : 0.08F + (float) t * 0.2F,
+						i % 2 == 0 ? 0xABFFFF : 0x428CFF, 0.95F, life);
 			}
 		}
 	}

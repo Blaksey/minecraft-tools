@@ -1,12 +1,10 @@
 package blaksey.tools.magic.element;
 
-import blaksey.tools.FireBeamPayload;
+import blaksey.tools.BeamPayload;
 import blaksey.tools.magic.CastTier;
 import blaksey.tools.magic.spell.BeamShape;
 import blaksey.tools.magic.spell.BeamSpell;
 import blaksey.tools.magic.spell.BeamSpell.Profile;
-import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -38,7 +36,7 @@ public final class FireBeam implements BeamSpell.Effects {
 	}
 
 	@Override
-	public void hit(ServerLevel level, LivingEntity caster, LivingEntity target, float damage, boolean empowered) {
+	public void hit(ServerLevel level, LivingEntity caster, LivingEntity target, float damage, CastTier tier, boolean empowered) {
 		if (target.fireImmune()) {
 			return;
 		}
@@ -72,18 +70,13 @@ public final class FireBeam implements BeamSpell.Effects {
 
 	@Override
 	public void render(ServerLevel level, LivingEntity caster, Vec3 origin, Vec3 end, BeamShape shape,
-			CastTier tier, int age, boolean impact) {
+			CastTier tier, boolean empowered, int age, boolean impact) {
 		if (age == 0) {
 			level.playSound(null, origin.x, origin.y, origin.z,
 					tier == CastTier.ULTIMATE ? SoundEvents.ENDER_DRAGON_SHOOT : SoundEvents.FIRECHARGE_USE,
 					caster.getSoundSource(), 0.75F, shape.isRay() ? 1.3F : 0.8F);
 		}
-		var frame = new FireBeamPayload(origin, end, shape.radiusAt(origin.distanceTo(end)),
-				tier.ordinal(), impact, caster.getId());
-		for (var viewer : PlayerLookup.around(level, origin, 64)) {
-			if (ServerPlayNetworking.canSend(viewer, FireBeamPayload.TYPE)) {
-				ServerPlayNetworking.send(viewer, frame);
-			}
-		}
+		new BeamPayload(origin, end, shape.radiusAt(origin.distanceTo(end)), tier.ordinal(), impact,
+				caster.getId(), empowered ? BeamPayload.Style.SOLAR : BeamPayload.Style.FIRE).send(level);
 	}
 }

@@ -5,6 +5,7 @@
   "effect.blakseys-tools.frost": "Frost",
   "entity.blakseys-tools.ice_shard": "Ice Shard",
   "spell.blakseys-tools.ice_shard": "Ice Shard",
+  "spell.blakseys-tools.frost_beam": "Frost Beam",
   "message.blakseys-tools.absolute_zero": "Absolute Zero mode enabled",
   "message.blakseys-tools.ice_shard_ready": "Ice Shard charged! Release to fire.",
   "item.blakseys-tools.fireball_staff": "Fireball Staff",

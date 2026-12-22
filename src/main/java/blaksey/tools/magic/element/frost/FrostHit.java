@@ -9,10 +9,14 @@ record FrostHit(boolean freeze, boolean empowered, float bonus, double radius) {
 	private static final int FREEZE_TICKS = 40;
 
 	static FrostHit next(MobEffectInstance current, boolean empowered) {
+		return next(current, empowered, false);
+	}
+
+	static FrostHit next(MobEffectInstance current, boolean empowered, boolean instantFreeze) {
 		if (current != null && current.getAmplifier() >= 1) {
 			return new FrostHit(false, empowered, empowered ? 10 : 6, empowered ? 5 : 3);
 		}
-		return new FrostHit(empowered || current != null, empowered, 0, 0);
+		return new FrostHit(instantFreeze || empowered || current != null, empowered, 0, 0);
 	}
 
 	MobEffectInstance effect(Holder<MobEffect> frost) {

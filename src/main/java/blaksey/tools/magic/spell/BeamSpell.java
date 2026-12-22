@@ -23,10 +23,11 @@ public record BeamSpell(Effects effects) implements Spell.Continuous, Spell.Char
 
 	public interface Effects {
 		Profile profile(CastTier tier, boolean empowered);
-		void hit(ServerLevel level, LivingEntity caster, LivingEntity target, float damage, boolean empowered);
+		void hit(ServerLevel level, LivingEntity caster, LivingEntity target, float damage, CastTier tier, boolean empowered);
 		void charge(ServerLevel level, Player player, int elapsed, boolean empowered);
 		void impact(ServerLevel level, Player player, BlockHitResult hit, CastTier tier, boolean empowered, int age);
-		void render(ServerLevel level, LivingEntity caster, Vec3 origin, Vec3 end, BeamShape shape, CastTier tier, int age, boolean impact);
+		void render(ServerLevel level, LivingEntity caster, Vec3 origin, Vec3 end, BeamShape shape,
+				CastTier tier, boolean empowered, int age, boolean impact);
 	}
 
 	private record Sweep(BeamSpell spell, InteractionHand hand, ItemStack staff, Profile profile, long start) {
@@ -115,18 +116,18 @@ public record BeamSpell(Effects effects) implements Spell.Continuous, Spell.Char
 		Vec3 end = block.getLocation();
 		boolean damageTick = age % 10 == 0;
 		if (!profile.piercing() || damageTick) {
-			end = target(level, caster, profile, origin, end, empowered, damageTick);
+			end = target(level, caster, profile, origin, end, tier, empowered, damageTick);
 		}
 		boolean entityStoppedBeam = !end.equals(block.getLocation());
 		boolean hitBlock = block.getType() == HitResult.Type.BLOCK && !entityStoppedBeam;
 		if (hitBlock && caster instanceof Player player) {
 			effects.impact(level, player, block, tier, empowered, age);
 		}
-		effects.render(level, caster, origin, end, shape, tier, age, hitBlock || entityStoppedBeam);
+		effects.render(level, caster, origin, end, shape, tier, empowered, age, hitBlock || entityStoppedBeam);
 	}
 
 	private Vec3 target(ServerLevel level, LivingEntity caster, Profile profile, Vec3 origin, Vec3 end,
-			boolean empowered, boolean damageTick) {
+			CastTier tier, boolean empowered, boolean damageTick) {
 		BeamShape shape = profile.shape();
 		AABB area = new AABB(origin, end).inflate(shape.endRadius() + 0.01);
 		LivingEntity first = null;
@@ -147,11 +148,11 @@ public record BeamSpell(Effects effects) implements Spell.Continuous, Spell.Char
 					stop = point;
 				}
 			} else if (shape.isRay() || trace(level, caster, origin, point).getType() == HitResult.Type.MISS) {
-				effects.hit(level, caster, entity, profile.damage(), empowered);
+				effects.hit(level, caster, entity, profile.damage(), tier, empowered);
 			}
 		}
 		if (first != null && damageTick) {
-			effects.hit(level, caster, first, profile.damage(), empowered);
+			effects.hit(level, caster, first, profile.damage(), tier, empowered);
 		}
 		return stop;
 	}

@@ -1,6 +1,6 @@
 # Elemental staff roadmap
 
-**Playable today** — [Fireball Staff](staffs/fireball.md) has five spells and 30 casts. The B toggle, one-second charge and stronger Inferno terrain effects have passed player testing. [Frost Staff](staffs/frost.md) has six Ice Shard casts ready for playtesting. Freeze and shatter passed player testing in Chunk 18.
+**Playable today** — [Fireball Staff](staffs/fireball.md) has five spells and 30 casts. The B toggle, one-second charge and stronger Inferno terrain effects have passed player testing. [Frost Staff](staffs/frost.md) has Ice Shard and Frost Beam with 12 combat casts. Freeze and shatter passed player testing in Chunk 18.
 
 Each staff page has two spell tables. Three tiers across two modes give six casts per spell. Six spells on each of eight staffs would give 288 casts before combinations. Unimplemented spells are proposals.
 
@@ -25,7 +25,7 @@ Follow a staff name for its spell tables and signature mechanic. Destruction, bu
 | --- | --- | --- |
 | R | Toggle empowered mode (Inferno for fire) | Current |
 | B | Toggle standard or charged controls on the held staff | Current |
-| Standard controls, right-click | Standard cast, hold for Flame Beam | Current |
+| Standard controls, right-click | Standard cast, hold for Flame Beam or Frost Beam | Current |
 | Charged controls, tap right-click | Enhanced cast | Current |
 | Charged controls, hold right-click for 20 ticks, then release | Ultimate cast | Current |
 | V / Shift + V | Next / previous spell | Current |
@@ -138,6 +138,7 @@ See [Fireball spell checks](staffs/fireball.md#balance-and-playtests) for attack
 - [x] Keep projectile launch bursts out of the caster's view with `Element.showLaunchToOthers`. The player confirmed clear aim with both staffs and the Frost renderer fix.
 - [x] 18. Add timed Frost buildup, thawing and shatter damage to Ice Shard. See the [Frost guide](staffs/frost.md#freeze-and-shatter) for checks.
 - [x] 19. Complete Ice Shard with spreads, explosive clusters, a barrage and a glacier. Retest the shared launcher with Fireball and Chain Explosion.
+- [x] 20. Add Frost Beam combat. Both elements share beam timing, targeting, client frames and sound lifetime. The new `beam` packet replaces `fire_beam`, so use matching builds on clients and servers. See [Frost Beam checks](staffs/frost.md#chunk-20--frost-beam-combat).
 
 ## Spell selection checks
 
