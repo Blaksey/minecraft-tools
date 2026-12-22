@@ -1,6 +1,7 @@
 package blaksey.tools.item;
 
 import blaksey.tools.BlakseySTools;
+import blaksey.tools.entity.FireElemental;
 import blaksey.tools.magic.element.FireBeam;
 import blaksey.tools.magic.element.FireElement;
 import blaksey.tools.magic.element.FireTornado;
@@ -21,6 +22,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.SpawnEggItem;
 
 public final class ModItems {
 	public static final DataComponentType<Boolean> CHARGED_CONTROLS = Registry.register(
@@ -47,10 +49,18 @@ public final class ModItems {
 			BuiltInRegistries.ITEM, STAFF_KEY,
 			new ElementalStaffItem(new Item.Properties().setId(STAFF_KEY).durability(250), FIRE, FIRE_SPELLS));
 
+	private static final ResourceKey<Item> EGG_KEY =
+			ResourceKey.create(Registries.ITEM, BlakseySTools.id("fire_elemental_spawn_egg"));
+	public static final Item FIRE_ELEMENTAL_SPAWN_EGG = Registry.register(
+			BuiltInRegistries.ITEM, EGG_KEY,
+			new SpawnEggItem(new Item.Properties().setId(EGG_KEY).spawns(FireElemental.TYPE)));
+
 	private ModItems() {}
 
 	public static void initialize() {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT)
 				.register(output -> output.accept(FIREBALL_STAFF));
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS)
+				.register(output -> output.accept(FIRE_ELEMENTAL_SPAWN_EGG));
 	}
 }
