@@ -18,7 +18,7 @@ Pushes, pull requests and manual runs with the checkbox cleared only run build c
 
 ## Roadmap
 
-See the [elemental staff roadmap](docs/elemental-staff-roadmap.md) and [future improvements](docs/future-improvements.md).
+See the [elemental staff roadmap](docs/elemental-staff-roadmap.md) and [entity roadmap](docs/entity-roadmap.md).
 
 ## License
 
