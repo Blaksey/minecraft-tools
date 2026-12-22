@@ -8,6 +8,11 @@ on:
   pull_request:
   push:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish a GitHub release for the version in gradle.properties
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -29,16 +34,46 @@ jobs:
         run: chmod +x ./gradlew
       - name: build
         run: ./gradlew build
-      - name: Upload playable mod JAR
-        if: github.event_name == 'workflow_dispatch'
-        id: mod
+      - name: Read mod version
+        if: github.event_name == 'workflow_dispatch' && inputs.publish
+        id: version
+        run: |
+          version=$(sed -n 's/^version=//p' gradle.properties)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Pass playable JAR to release job
+        if: github.event_name == 'workflow_dispatch' && inputs.publish
         uses: actions/upload-artifact@v7
         with:
-          path: |
-            build/libs/blakseys-tools-*.jar
-            !build/libs/*-sources.jar
-          archive: false
+          name: mod
+          path: build/libs/blakseys-tools-${{ steps.version.outputs.version }}.jar
+          retention-days: 1
           if-no-files-found: error
-      - name: Add download link to run summary
-        if: github.event_name == 'workflow_dispatch'
-        run: echo '[Download the mod JAR](${{ steps.mod.outputs.artifact-url }})' >> "$GITHUB_STEP_SUMMARY"
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+
+  release:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: mod
+      - name: Publish versioned JAR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          tag="v$VERSION"
+          gh api "repos/$GH_REPO/git/matching-refs/tags/$tag" --jq '.[].ref' > tags.txt
+          if grep -Fxq "refs/tags/$tag" tags.txt; then
+            echo "::error::Tag $tag already exists. Bump version in gradle.properties first."
+            exit 1
+          fi
+          url=$(gh release create "$tag" "blakseys-tools-$VERSION.jar" \
+            --target "$GITHUB_SHA" --title "Blaksey's Tools $tag" --generate-notes)
+          echo "[Download $tag]($url)" >> "$GITHUB_STEP_SUMMARY"

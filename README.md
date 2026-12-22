@@ -6,13 +6,15 @@ For setup instructions, please see the [Fabric Documentation page](https://docs.
 
 ## Download a playable mod JAR
 
-Pushes and pull requests run the build checks. Only manual runs upload a JAR.
+Open the [latest release](https://github.com/Blaksey/minecraft-tools/releases/latest) and download `blakseys-tools-<version>.jar` under **Assets**. Replace the previous Blaksey's Tools JAR in your Minecraft profile's `mods` folder. For a private repository, sign in with a GitHub account that has read access.
 
-1. Open the [build workflow](https://github.com/Blaksey/minecraft-tools/actions/workflows/build.yml), click **Run workflow**, choose a branch and confirm.
-2. When the run succeeds, open its summary and copy the **Download the mod JAR** link.
-3. On the gaming PC, sign in to GitHub with an account that has read access to this repository. Download the JAR and replace the previous Blaksey's Tools JAR in the Minecraft profile's `mods` folder.
+## Publish a release
 
-The link expires according to the repository's artifact retention settings. Run the workflow again for a fresh download.
+1. Set `version` in `gradle.properties` to an unused version such as `0.1.0` and push the changes to GitHub.
+2. Open the [build workflow](https://github.com/Blaksey/minecraft-tools/actions/workflows/build.yml), click **Run workflow**, select the branch and check **Publish a GitHub release**. Confirm the run.
+3. After the build passes, the workflow tags the selected commit (for example, `v0.1.0`) and attaches the playable JAR to the release. Share the latest release link above.
+
+Pushes, pull requests and manual runs with the checkbox cleared only run build checks.
 
 ## License
 
