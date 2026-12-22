@@ -35,7 +35,9 @@ Chunk 17 passed the offline build and Fabric server settings initialization. Res
 
 **First playtest.** Standing still during a cast obscured the target, especially with Frost. Moving sideways helped. The chime was difficult to hear beside Fireball.
 
-**Follow-up.** Only other players receive the launch burst. Snow trails start after two flight ticks. An ice-ball throw now accompanies the chime. Offline build and Fabric server settings initialization passed. In-game verification is pending.
+**Follow-up.** Only other players receive the launch burst. Snow trails start after two flight ticks. An ice-ball throw now accompanies the chime. Offline build and Fabric server settings initialization passed. The player confirmed clear crosshairs on both staffs but occasionally saw the Frost projectile flash across the screen.
+
+**Shard visibility.** The client hides the caster's own crystal while its interpolated position is within two blocks of the camera. The offline build passed and the jar includes the renderer. In-game verification is pending. Rapid-fire both modes while stationary and flying forward. Check that distant shards appear without a flash and that a wall one block away still receives the impact.
 
 - Stand still and rapid-fire at a distant target in both modes. Check that the crosshair stays clear and compare launch volume against Fireball. A nearby second player should still see the burst.
 

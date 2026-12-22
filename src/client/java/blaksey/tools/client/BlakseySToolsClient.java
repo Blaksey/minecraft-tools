@@ -18,14 +18,12 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.renderer.entity.EntityRenderers;
-import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 
 public class BlakseySToolsClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, FireElemental.TYPE, FireElementalRenderer::new);
-		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, IceShard.TYPE,
-				context -> new ThrownItemRenderer<>(context, 1.4F, true));
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, IceShard.TYPE, IceShardRenderer::new);
 		ClientPlayNetworking.registerGlobalReceiver(FireBeamPayload.TYPE,
 				(frame, context) -> BeamParticles.draw(context.client(), frame));
 		ClientPlayNetworking.registerGlobalReceiver(FireTornadoPayload.TYPE,
