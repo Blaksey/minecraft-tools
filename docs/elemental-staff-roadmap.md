@@ -1,6 +1,6 @@
 # Elemental staff roadmap
 
-**Playable today** — [Fireball Staff](staffs/fireball.md) has five spells and 30 casts. The B toggle, one-second charge and stronger Inferno terrain effects have passed player testing. [Frost Staff](staffs/frost.md) has six spells and 36 casts. Player testing has passed through Blizzard. Glacial Spike is ready for testing.
+**Playable today** — [Fireball Staff](staffs/fireball.md) has five spells and 30 casts. The B toggle, one-second charge and stronger Inferno terrain effects have passed player testing. [Frost Staff](staffs/frost.md) has six spells and 36 casts. The player confirmed that all six Frost spells work in game.
 
 Each staff page has two spell tables. Three tiers across two modes give six casts per spell. Six spells on each of eight staffs would give 288 casts before combinations. Unimplemented spells are proposals.
 
@@ -149,7 +149,7 @@ See [Fireball spell checks](staffs/fireball.md#balance-and-playtests) for attack
 - [x] 25. Frost Nova passed player testing. Add [Blizzard](staffs/frost.md#chunk-25--blizzard) with shared Meteor targeting, moving storms, falling icicles and Eternal Winter.
 - [x] 26. Blizzard passed player testing. Add [Glacial Spike](staffs/frost.md#chunk-26--glacial-spike) on shortcut 6 with layered growth, traveling spikes and clustered pillars.
 - [x] 27. Add [Absolute Zero formations](staffs/frost.md#chunk-27--absolute-zero-formations) including a traveling mountain range and Glacial Eruption.
-- [ ] 28. Balance and regression checks across both staffs.
+- [x] 28. [Review balance and run automated regression checks](staffs/frost.md#chunk-28--balance-and-regression-review) across both staffs. Keep current tuning after the six-spell Frost playtest.
 
 ## Spell selection checks
 

@@ -16,7 +16,7 @@ Chunk 17 started with a single piercing crystal for each input. Chunk 19 adds th
 | Charged tap | 8 | 12 | 2 |
 | Charged hold for 20 ticks and release | 10 | 14 | 3 |
 
-Damage is in points before armor and shatter bonuses. All six spells and 36 casts are implemented. Glacial Spike awaits player testing.
+Damage is in points before armor and shatter bonuses. All 36 casts are implemented. The player confirmed that all six Frost spells work in game.
 
 ### Implementation plan
 
@@ -31,7 +31,7 @@ Damage is in points before armor and shatter bonuses. All six spells and 36 cast
 - [x] 25. Blizzard.
 - [x] 26. Glacial Spike and staggered ice growth.
 - [x] 27. Absolute Zero formations and Glacial Eruption.
-- [ ] 28. Balance and regression checks across both staffs.
+- [x] 28. Balance review and automated regression checks across both staffs.
 
 ### Validation
 
@@ -290,12 +290,20 @@ Glacial Eruption hits once at the base and grows outward and upward over about t
 
 **Automated checks.** The offline build and Fabric server settings initialization passed. Temporary checks covered all six profiles across 360 headings, ordered layers, unique cells, six-slot wheel geometry and the earlier Frost spells. Glacial Eruption took 39 simulated growth ticks for 4,334 candidate cells without competing edits.
 
-**Player testing pending for chunks 26–27.**
+**Player feedback.** The player confirmed that all six spells work, including Glacial Spike. Keep these checks for future changes.
 
 - Try G then 6 and cycle across the last slot in both directions. Compare both standard casts on open ground beside mobs.
 - Aim charged taps along a slope, across a shoreline and toward a wall. Check the spacing and how the line stops at steep changes.
 - Compare the pillar cluster and Glacial Eruption from the air. Check impact timing, frame rate and the sound as the ice rises.
 - Check water restoration after thaw. Retest beam walls and glaciers while spikes grow and check that existing structures remain intact.
+
+## Chunk 28 — Balance and regression review
+
+Keep the current damage, freeze timing and durability costs after the six-spell playtest. Both staffs have 250 durability and charge an ultimate in 20 ticks. Glacial Eruption costs 25 durability, enough for 10 casts from a fresh staff. Eternal Winter and Inferno Meteor each cost 24, also allowing 10 casts before the remaining durability falls below the full cost. Compare those three casts in Survival if the large attacks feel too cheap or too expensive.
+
+The offline build and Fabric server settings initialization passed. Temporary checks covered both wheel sizes, charge timing, Fire and Frost beams, tornadoes, Fire terrain slices, Meteor spread, chain routing, Frost projectiles, freeze and shatter, Nova, Blizzard, spike growth and ice restoration. These checks did not measure live multiplayer performance or compare damage in matched encounters.
+
+Keep [long-range shard visibility](#future-improvement--long-range-projectile-visibility) as a separate follow-up.
 
 ### Future terrain experiments
 
