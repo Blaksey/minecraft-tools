@@ -16,7 +16,7 @@ Chunk 17 started with a single piercing crystal for each input. Chunk 19 adds th
 | Charged tap | 8 | 12 | 2 |
 | Charged hold for 20 ticks and release | 10 | 14 | 3 |
 
-Damage is in points before armor and shatter bonuses. Ice Shard, Frost Beam and Ice Tornado are implemented. The design tables include future spells and terrain effects.
+Damage is in points before armor and shatter bonuses. Ice Shard, Frost Beam, Ice Tornado and Frost Nova are implemented. The design tables include future spells and terrain effects.
 
 ### Implementation plan
 
@@ -27,7 +27,8 @@ Damage is in points before armor and shatter bonuses. Ice Shard, Frost Beam and 
 - [x] 21. Ice Tornado.
 - [x] 22. Temporary ice paths over water and ground.
 - [x] 23. Charged walls and glaciers.
-- [ ] 24–25. Frost Nova, then Blizzard.
+- [x] 24. Frost Nova.
+- [ ] 25. Blizzard.
 - [ ] 26–27. Glacial Spike and large terrain effects.
 - [ ] 28. Balance and regression checks across both staffs.
 
@@ -45,7 +46,7 @@ Chunk 17 passed the offline build and Fabric server settings initialization. Res
 
 - Line up two mobs, a solid wall and a third mob. Both exposed mobs should take damage once per shard. The wall and third mob should remain intact. Repeat rapidly while flying.
 - Press R for a blue tint and faster shot. Toggle B independently. Check tap and hold, including the ready message and sound after one second.
-- G should show Ice Shard, Frost Beam and Ice Tornado on shortcuts 1–3. V and Shift + V should switch between them. Switch to Fireball and check all five wheel shortcuts and a normal Fireball cast. Reload and verify each staff kept its settings.
+- G should show Ice Shard, Frost Beam, Ice Tornado and Frost Nova on shortcuts 1–4. V and Shift + V should switch between them. Switch to Fireball and check all five wheel shortcuts and a normal Fireball cast. Reload and verify each staff kept its settings.
 - Craft the staff and check the costs above in Survival. Creative should preserve durability.
 
 ## Normal
@@ -210,12 +211,35 @@ On open ground the wall faces the nearest cardinal direction across your aim. On
 
 **Automated checks.** Offline build and Fabric server settings initialization passed. Temporary checks covered eight wall placements, 1,452 unique glacier candidates, 12 rays through ice to stone, beam water targeting, all ice state round trips, thaw transitions and 100 budget ticks. Fire terrain, beam combat and Ice Shard checks passed.
 
-**Player testing pending.** Use a disposable world.
+**Player feedback.** Walls and glaciers worked well and the size felt impactful. Keep the current dimensions.
 
 - Tap on a flat field, a lake and a building face. Check wall orientation, gaps around mobs, and the space around the caster.
 - Fly beside a house and sweep across its front and roof. Check the exterior shape and look inside for ice behind solid walls. Switch slots midway to stop the sweep.
 - Repeat rapidly, then watch thaw after about 30 seconds of loaded time. Reload with ice present. Check that original buildings, water and player replacements survive.
 - Check standard paths, Normal combat, disabled mob griefing and Survival costs.
+
+## Chunk 24 — Frost Nova
+
+Press G then 4 for Frost Nova (`blakseys-tools:frost_nova`). The wave stays where you cast it. In flight it centers on the first solid surface or water directly below you within 48 blocks of eye level. With no surface in reach it starts at your feet.
+
+| Mode | Input | Radius | Damage | Durability | Effect |
+| --- | --- | ---: | ---: | ---: | --- |
+| Normal | Standard | 6 | 4 | 2 | Instant freeze |
+| Normal | Charged tap | 12 | 7 | 4 | Expanding wave over 16 ticks |
+| Normal | Charged hold | 18 | 10 | 8 | Wide freeze over 6 ticks |
+| Absolute Zero | Standard | 8 | 6 | 4 | Freeze mobs and lay temporary ice |
+| Absolute Zero | Charged tap | 12 | 8 | 7 | Immobilize mobs in ice bands for five seconds. They can still attack. |
+| Absolute Zero | Charged hold | 15 | 6 per wave | 18 | Ice Age freezes the area, then sends a shatter wave 1.5 seconds later |
+
+Each wave can hit an exposed mob once. The first freezes surviving mobs or shatters already frozen ones. The second only hits mobs still frozen. Ice Age removes its own brittle ice as the second wave passes. Existing walls and glaciers keep their thaw timers. Both terrain casts use the beam's placement protections and shared edit budget.
+
+**Automated checks.** The offline build and Fabric server settings initialization passed. Temporary checks covered six casts, 906 terrain columns across both patterns, statue and shatter timing, packet styles, ice restoration, cover, beam, shards, funnels and spell selection.
+
+**Player testing pending.** Use matching client and server builds for the updated Frost effects.
+
+- Compare all six casts on open ground and in flight. Check wave visibility over new ice and crosshair clarity.
+- Compare exposed mobs with mobs behind a wall. Watch for the statue bands and cast again to shatter.
+- Try Ice Age across a shoreline beside a glacier. Check the second wave, returning water and intact glacier.
 
 ### Future terrain experiments
 

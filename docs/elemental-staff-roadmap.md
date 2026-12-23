@@ -1,6 +1,6 @@
 # Elemental staff roadmap
 
-**Playable today** — [Fireball Staff](staffs/fireball.md) has five spells and 30 casts. The B toggle, one-second charge and stronger Inferno terrain effects have passed player testing. [Frost Staff](staffs/frost.md) has Ice Shard, Frost Beam and Ice Tornado with 18 combat casts. Freeze and shatter and all six Frost Beam variants passed player testing.
+**Playable today** — [Fireball Staff](staffs/fireball.md) has five spells and 30 casts. The B toggle, one-second charge and stronger Inferno terrain effects have passed player testing. [Frost Staff](staffs/frost.md) has Ice Shard, Frost Beam, Ice Tornado and Frost Nova with 24 combat casts. Freeze and shatter and all six Frost Beam variants passed player testing.
 
 Each staff page has two spell tables. Three tiers across two modes give six casts per spell. Six spells on each of eight staffs would give 288 casts before combinations. Unimplemented spells are proposals.
 
@@ -145,6 +145,7 @@ See [Fireball spell checks](staffs/fireball.md#balance-and-playtests) for attack
 - [x] 22. Ice Tornado passed player testing. Add [temporary ice paths](staffs/frost.md#chunk-22--temporary-ice-paths) to standard Absolute Zero. Fire and Frost beam edits share a per-level budget of 184 edits per tick including ice aging and thaw.
 
 - [x] 23. Standard Absolute Zero placement passed on land and water. Add [charged walls and glaciers](staffs/frost.md#chunk-23--charged-walls-and-glaciers) with bounded growth and automatic thaw.
+- [x] 24. Walls and glaciers passed player testing at their current size. Add [Frost Nova](staffs/frost.md#chunk-24--frost-nova) with shared radial waves, frozen statues and Ice Age. Use matching client and server builds for the new Frost effects.
 
 ## Spell selection checks
 

@@ -20,8 +20,13 @@ record FrostHit(boolean freeze, boolean empowered, float bonus, double radius) {
 	}
 
 	MobEffectInstance effect(Holder<MobEffect> frost) {
+		return effect(frost, false);
+	}
+
+	MobEffectInstance effect(Holder<MobEffect> frost, boolean statue) {
 		// Hidden effects count down alongside the active effect, leaving two seconds of chill.
-		var chill = new MobEffectInstance(frost, CHILL_TICKS, 0, false, false, false);
-		return freeze ? new MobEffectInstance(frost, FREEZE_TICKS, 1, false, false, false, chill) : chill;
+		int extra = statue ? 60 : 0;
+		var chill = new MobEffectInstance(frost, CHILL_TICKS + extra, 0, false, false, false);
+		return freeze ? new MobEffectInstance(frost, FREEZE_TICKS + extra, statue ? 2 : 1, false, false, false, chill) : chill;
 	}
 }

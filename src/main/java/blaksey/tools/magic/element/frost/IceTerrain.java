@@ -84,15 +84,23 @@ final class IceTerrain {
 	enum Result { SKIP, PLACED, BUSY }
 
 	static Result place(ServerLevel level, BlockPos pos) {
+		return place(level, pos, false);
+	}
+
+	static Result place(ServerLevel level, BlockPos pos, boolean brittle) {
 		BlockState old = level.getBlockState(pos);
 		boolean refresh = old.is(TemporaryIce.ICE);
+		if (brittle && refresh) {
+			return Result.SKIP;
+		}
 		if (!refresh && !old.is(Blocks.AIR) && !source(old)) {
 			return Result.SKIP;
 		}
 		if (old.isAir() && level.getBlockState(pos.below()).hasBlockEntity()) {
 			return Result.SKIP;
 		}
-		BlockState ice = TemporaryIce.fresh(!old.getFluidState().isEmpty());
+		boolean water = !old.getFluidState().isEmpty();
+		BlockState ice = brittle ? TemporaryIce.brittle(water) : TemporaryIce.fresh(water);
 		if (old == ice || (!refresh && !level.isUnobstructed(ice, pos, CollisionContext.empty()))) {
 			return Result.SKIP;
 		}

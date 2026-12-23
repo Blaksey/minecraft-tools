@@ -8,6 +8,7 @@ import blaksey.tools.magic.element.frost.IceFormation;
 import blaksey.tools.magic.element.frost.IceShard;
 import blaksey.tools.magic.spell.BeamSpell;
 import blaksey.tools.magic.spell.ChainSpell;
+import blaksey.tools.magic.spell.RadialSpell;
 import blaksey.tools.magic.spell.TornadoSpell;
 import blaksey.tools.magic.terrain.TemporaryIce;
 import net.fabricmc.api.ModInitializer;
@@ -40,6 +41,7 @@ public class BlakseySTools implements ModInitializer {
 		BeamSpell.initialize();
 		TornadoSpell.initialize();
 		ChainSpell.initialize();
+		RadialSpell.initialize();
 		PayloadTypeRegistry.clientboundPlay().register(TornadoPayload.TYPE, TornadoPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(BeamPayload.TYPE, BeamPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(FrostPayload.TYPE, FrostPayload.CODEC);

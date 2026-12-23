@@ -23,6 +23,8 @@ import net.minecraft.world.level.material.PushReaction;
 public final class TemporaryIce extends Block {
 	private static final BooleanProperty WATER = BlockStateProperties.WATERLOGGED;
 	private static final IntegerProperty AGE = BlockStateProperties.AGE_5;
+	private static final BooleanProperty BRITTLE = BooleanProperty.create("brittle");
+	public static final int SHATTER_DELAY = 30;
 	private static final int INTERVAL = 100;
 	public static final Block ICE = Blocks.register(
 			ResourceKey.create(Registries.BLOCK, BlakseySTools.id("temporary_ice")), TemporaryIce::new,
@@ -33,12 +35,12 @@ public final class TemporaryIce extends Block {
 
 	private TemporaryIce(Properties properties) {
 		super(properties);
-		registerDefaultState(defaultBlockState().setValue(WATER, false).setValue(AGE, 0));
+		registerDefaultState(defaultBlockState().setValue(WATER, false).setValue(AGE, 0).setValue(BRITTLE, false));
 	}
 
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-		builder.add(WATER, AGE);
+		builder.add(WATER, AGE, BRITTLE);
 	}
 
 	@Override
@@ -55,10 +57,14 @@ public final class TemporaryIce extends Block {
 		return ICE.defaultBlockState().setValue(WATER, water);
 	}
 
+	public static BlockState brittle(boolean water) {
+		return fresh(water).setValue(BRITTLE, true);
+	}
+
 	@Override
 	protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState previous, boolean moved) {
 		if (!level.isClientSide() && !previous.is(this)) {
-			level.scheduleTick(pos, this, INTERVAL);
+			level.scheduleTick(pos, this, state.getValue(BRITTLE) ? SHATTER_DELAY : INTERVAL);
 		}
 	}
 
@@ -79,7 +85,7 @@ public final class TemporaryIce extends Block {
 	}
 
 	static BlockState advance(BlockState state) {
-		if (state.getValue(AGE) == 5) {
+		if (state.getValue(BRITTLE) || state.getValue(AGE) == 5) {
 			return state.getValue(WATER) ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState();
 		}
 		return state.cycle(AGE);

@@ -51,6 +51,21 @@ public final class FreezeEffect extends MobEffect {
 
 	static boolean hit(ServerLevel level, Player caster, LivingEntity target, DamageSource source,
 			float damage, boolean empowered, boolean instantFreeze) {
+		return apply(level, caster, target, source, damage, empowered, instantFreeze, false);
+	}
+
+	static void nova(ServerLevel level, Player caster, Mob target, float damage, boolean empowered,
+			boolean statue, boolean echo) {
+		var frost = target.getEffect(FROST);
+		if (echo && (frost == null || frost.getAmplifier() < 1)) {
+			return;
+		}
+		apply(level, caster, target, level.damageSources().indirectMagic(caster, caster),
+				damage, empowered, true, statue);
+	}
+
+	private static boolean apply(ServerLevel level, Player caster, LivingEntity target, DamageSource source,
+			float damage, boolean empowered, boolean instantFreeze, boolean statue) {
 		if (target == caster || (target instanceof Player other && !caster.canHarmPlayer(other))) {
 			return false;
 		}
@@ -66,7 +81,7 @@ public final class FreezeEffect extends MobEffect {
 			if (current != null) {
 				target.removeEffect(FROST);
 			}
-			if (target.addEffect(hit.effect(FROST), caster) && hit.freeze()) {
+			if (target.addEffect(hit.effect(FROST, statue), caster) && hit.freeze()) {
 				level.playSound(null, target.blockPosition(), SoundEvents.BRITTLE_ICE_CRACK,
 						SoundSource.PLAYERS, 2.5F, 0.85F);
 				level.playSound(null, target.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE,
@@ -91,7 +106,8 @@ public final class FreezeEffect extends MobEffect {
 			if (target instanceof Mob mob) {
 				mob.getNavigation().stop();
 			}
-			showFrost(level, new FrostPayload(target.getId(), target.getBoundingBox().getCenter(), 0));
+			showFrost(level, new FrostPayload(target.getId(), target.getBoundingBox().getCenter(), 0,
+					amplifier > 1 ? FrostPayload.Style.STATUE : FrostPayload.Style.FROZEN, 6));
 			var frost = target.getEffect(FROST);
 			if (frost != null && frost.getDuration() == 20) {
 				level.playSound(null, target.blockPosition(), SoundEvents.BRITTLE_ICE_CRACK,
@@ -102,10 +118,10 @@ public final class FreezeEffect extends MobEffect {
 	}
 
 	static void showBurst(ServerLevel level, Vec3 center, double radius) {
-		showFrost(level, new FrostPayload(0, center, radius));
+		showFrost(level, new FrostPayload(0, center, radius, FrostPayload.Style.BURST, 14));
 	}
 
-	private static void showFrost(ServerLevel level, FrostPayload frame) {
+	static void showFrost(ServerLevel level, FrostPayload frame) {
 		for (var viewer : PlayerLookup.around(level, frame.center(), 80)) {
 			if (ServerPlayNetworking.canSend(viewer, FrostPayload.TYPE)) {
 				ServerPlayNetworking.send(viewer, frame);
