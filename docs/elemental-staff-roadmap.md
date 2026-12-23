@@ -142,6 +142,8 @@ See [Fireball spell checks](staffs/fireball.md#balance-and-playtests) for attack
 
 - [x] 21. Add [Ice Tornado](staffs/frost.md#chunk-21--ice-tornado) with shared fan, crossing and orbit paths. Fire and Frost share wind, terrain following and the `tornado` packet, which replaces `fire_tornado`. Use matching builds on clients and servers.
 
+- [x] 22. Ice Tornado passed player testing. Add [temporary ice paths](staffs/frost.md#chunk-22--temporary-ice-paths) to standard Absolute Zero. Fire and Frost beam edits share a per-level budget of 184 edits per tick including ice aging and thaw.
+
 ## Spell selection checks
 
 Press G while holding a staff. The wheel opens over live gameplay and does not

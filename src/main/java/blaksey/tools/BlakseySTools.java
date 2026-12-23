@@ -8,6 +8,7 @@ import blaksey.tools.magic.element.frost.IceShard;
 import blaksey.tools.magic.spell.BeamSpell;
 import blaksey.tools.magic.spell.ChainSpell;
 import blaksey.tools.magic.spell.TornadoSpell;
+import blaksey.tools.magic.terrain.TemporaryIce;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -29,6 +30,7 @@ public class BlakseySTools implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		TemporaryIce.initialize();
 		FireElemental.initialize();
 		FreezeEffect.initialize();
 		IceShard.initialize();

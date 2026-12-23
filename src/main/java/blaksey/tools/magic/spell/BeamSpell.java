@@ -22,6 +22,10 @@ public record BeamSpell(Effects effects) implements Spell.Continuous, Spell.Char
 	public record Profile(BeamShape shape, float damage, int durability, int duration, boolean piercing) {}
 
 	public interface Effects {
+		default ClipContext.Fluid fluids(CastTier tier, boolean empowered) {
+			return ClipContext.Fluid.NONE;
+		}
+
 		Profile profile(CastTier tier, boolean empowered);
 		void hit(ServerLevel level, LivingEntity caster, LivingEntity target, float damage, CastTier tier, boolean empowered);
 		void charge(ServerLevel level, Player player, int elapsed, boolean empowered);
@@ -112,7 +116,8 @@ public record BeamSpell(Effects effects) implements Spell.Continuous, Spell.Char
 		BeamShape shape = profile.shape();
 		Vec3 origin = caster.getEyePosition();
 		Vec3 aim = origin.add(caster.getLookAngle().scale(shape.range()));
-		BlockHitResult block = trace(level, caster, origin, aim);
+		BlockHitResult block = level.clip(new ClipContext(origin, aim, ClipContext.Block.COLLIDER,
+				effects.fluids(tier, empowered), caster));
 		Vec3 end = block.getLocation();
 		boolean damageTick = age % 10 == 0;
 		if (!profile.piercing() || damageTick) {

@@ -1,8 +1,7 @@
 package blaksey.tools.magic.element;
 
 import blaksey.tools.magic.CastTier;
-import java.util.Map;
-import java.util.WeakHashMap;
+import blaksey.tools.magic.terrain.TerrainBudget;
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,29 +16,10 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 final class BeamTerrain {
-	// Allow four seven-wide slices per tick, each with 45 cells and one ignition.
+	// Each seven-wide slice has 45 cells and one ignition.
 	private static final int SOLAR_EDITS = 46;
-	private static final int MAX_EDITS = 4 * SOLAR_EDITS;
-	private static final Map<ServerLevel, Budget> BUDGETS = new WeakHashMap<>();
 
 	private BeamTerrain() {}
-
-	static final class Budget {
-		private long tick;
-		private int edits;
-
-		boolean reserve(long now, int count) {
-			if (tick != now) {
-				tick = now;
-				edits = 0;
-			}
-			if (edits + count > MAX_EDITS) {
-				return false;
-			}
-			edits += count;
-			return true;
-		}
-	}
 
 	static void impact(ServerLevel level, Player player, BlockHitResult hit, CastTier tier, boolean solar, int age) {
 		if (!player.mayBuild() || !level.getGameRules().get(GameRules.MOB_GRIEFING)) {
@@ -49,19 +29,18 @@ final class BeamTerrain {
 		if (!canCut(level, player, center)) {
 			return;
 		}
-		Budget budget = BUDGETS.computeIfAbsent(level, key -> new Budget());
 		if (tier != CastTier.ULTIMATE) {
 			if (age % 10 != 0) {
 				return;
 			}
 			var flammable = FlammableBlockRegistry.getDefaultInstance().get(level.getBlockState(center).getBlock());
-			if (flammable != null && flammable.getIgniteOdds() > 0 && budget.reserve(level.getGameTime(), 1)) {
+			if (flammable != null && flammable.getIgniteOdds() > 0 && TerrainBudget.reserve(level, 1)) {
 				ignite(level, player, center.relative(hit.getDirection()));
 			}
 			return;
 		}
 
-		if (!budget.reserve(level.getGameTime(), solar ? SOLAR_EDITS : 6)) {
+		if (!TerrainBudget.reserve(level, solar ? SOLAR_EDITS : 6)) {
 			return;
 		}
 		// Only cut the first visible layer. The next aim sample must hit a new surface.

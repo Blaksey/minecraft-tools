@@ -25,7 +25,8 @@ Damage is in points before armor and shatter bonuses. Ice Shard, Frost Beam comb
 - [x] 19. Ice Shard spreads, barrages and explosive variants.
 - [x] 20. Frost Beam combat.
 - [x] 21. Ice Tornado.
-- [ ] 22–23. Temporary terrain and complete beam effects.
+- [x] 22. Temporary ice paths over water and ground.
+- [ ] 23. Charged walls and glaciers.
 - [ ] 24–25. Frost Nova, then Blizzard.
 - [ ] 26–27. Glacial Spike and large terrain effects.
 - [ ] 28. Balance and regression checks across both staffs.
@@ -141,7 +142,7 @@ Press V from Ice Shard or open G and press 2. The saved spell ID is `blakseys-to
 | Absolute Zero | Charged tap | Wide freezing wave | 28 | 8 | 12 | 5 |
 | Absolute Zero | Charged hold | Absolute Freeze, four-second sweep | 48 | 3 | 8 | 16 |
 
-Ranges and radii are in blocks. A zero radius is a precise ray. Held beams and the sweep pulse every ten ticks, starting immediately. Other charged releases pulse once. Normal standard builds chill, freeze and shatter. Charged hits and Absolute Zero freeze immediately. Any damaging pulse on a frozen target shatters it, including targets frozen by Ice Shard. Encasement uses the existing ice bands. Water, walls and glaciers are planned for Chunks 22–23. Tune combat in [FrostBeam](../../src/main/java/blaksey/tools/magic/element/frost/FrostBeam.java).
+Ranges and radii are in blocks. A zero radius is a precise ray. Held beams and the sweep pulse every ten ticks, starting immediately. Other charged releases pulse once. Normal standard builds chill, freeze and shatter. Charged hits and Absolute Zero freeze immediately. Any damaging pulse on a frozen target shatters it, including targets frozen by Ice Shard. Encasement uses the existing ice bands. Standard Absolute Zero freezes surfaces in Chunk 22. Walls and glaciers are planned for Chunk 23. Tune combat in [FrostBeam](../../src/main/java/blaksey/tools/magic/element/frost/FrostBeam.java).
 
 **Automated checks.** Offline build and Fabric server settings initialization passed. Temporary checks covered six profiles per element, charge timing, 360 beam directions, freeze and shatter transitions, twelve beam packet round trips, Ice Shard aiming and two- and five-spell wheel layouts at six sizes.
 
@@ -171,13 +172,29 @@ Twins cross every 2.8 seconds. Polar Vortex opens over two seconds to an eight-b
 
 **Automated checks.** Offline build and Fabric server settings initialization passed. Temporary checks covered 12 tornado profiles across 72 headings, crossing and ring geometry, wind, overlapping pulses, three packet styles, Frost Beam and Ice Shard regressions and three- and five-spell wheels.
 
-**Player feedback.** All six Frost Beam variants felt good. Flame Beam starts closer to the camera and both origins felt good. Keep the current offsets.
+**Player feedback.** All six Ice Tornado variants passed. The player liked the distinct formations compared with Fire Tornado, the visible freezing and the color change in Absolute Zero.
 
 - From Creative flight, try all six casts over a flat field. Watch rotation from the side, then look down on the twin crossings and the expanding ring. Check visibility while flying through the funnels.
 - Catch a ravager. Check lift, freezing, shatter and release. Freeze a mob with Frost Beam first, then hit it with a funnel.
 - Repeat casts rapidly on uneven ground. Check performance, shelter behind walls and cleanup after nine seconds plus a brief particle fade. Check blocked casts cost nothing.
 - Retest Fire Tornado in both modes for pull, ignition, ember motion and the three- and five-funnel fans. Check staggered wind audio.
 
+## Chunk 22 — Temporary ice paths
+
+Select Frost Beam with G then 2. Enable Absolute Zero with R and leave charged controls off. Hold right-click and sweep across a lake or the top of firm ground within 40 blocks. Aim at the leading edge of existing ice to extend a bridge. The beam stops at water, including flowing water, but only exposed source water and regular air become temporary ice. No charged cast places blocks yet.
+
+[IceTerrain](../../src/main/java/blaksey/tools/magic/element/frost/IceTerrain.java) samples a rounded five-block-wide patch every two ticks, up to 21 cells. It skips occupied spaces, checks build and interaction permissions and respects mob griefing and the world border. The beam still costs one durability per second started in Survival.
+
+[TemporaryIce](../../src/main/java/blaksey/tools/magic/terrain/TemporaryIce.java) stores water and age on the block. Fresh ice thaws after six five-second steps. Recasting resets the age, giving about 25–30 seconds from the last pass. Time pauses while the chunk is inactive. Heavy edit traffic can delay thaw. Pistons cannot move the ice and it drops no items. Scheduled ticks leave replacement blocks alone.
+
+**Automated checks.** Offline build and Fabric server initialization passed. Temporary checks verified serialization and thaw transitions for all 12 ice states, refresh, water targeting across 12 beam profiles, 100 ticks of shared edit limits, Fire terrain slices and existing beam and shard checks.
+
+**Player testing pending.** Use a disposable world.
+
+- Fly over a lake and paint a path. Land on it, then get clear before it thaws. Confirm water returns and dry paths disappear.
+- Refresh half a bridge, replace one tile with stone, reload and revisit after unloading the chunk. Check the refreshed half lasts longer and the stone remains.
+- Try a crowded shore, flowing water, chests and disabled mob griefing. Check for unwanted placements. Retest Flame Beam terrain cutting and Frost combat with several rapid sweeps.
+
 ### Future terrain experiments
 
-Fly across a lake to freeze it, build an ice bridge or defensive wall, solidify flowing lava or encase a village in ice. Frozen terrain could shatter too.
+Build a defensive wall, solidify flowing lava or encase a village in ice. Frozen terrain could shatter too.
