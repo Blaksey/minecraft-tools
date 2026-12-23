@@ -67,13 +67,22 @@ public final class FrostBeam implements BeamSpell.Effects {
 
 	@Override
 	public ClipContext.Fluid fluids(CastTier tier, boolean empowered) {
-		return empowered && tier == CastTier.STANDARD ? ClipContext.Fluid.WATER : ClipContext.Fluid.NONE;
+		return empowered ? ClipContext.Fluid.WATER : ClipContext.Fluid.NONE;
 	}
 
 	@Override
 	public void impact(ServerLevel level, Player player, BlockHitResult hit, CastTier tier, boolean empowered, int age) {
-		if (empowered && tier == CastTier.STANDARD) {
-			IceTerrain.impact(level, player, hit);
+		if (!empowered) {
+			return;
+		}
+		switch (tier) {
+			case STANDARD -> IceTerrain.impact(level, player, hit);
+			case ENHANCED -> IceFormation.start(level, player, hit, false);
+			case ULTIMATE -> {
+				if (age % 10 == 0) {
+					IceFormation.glacierImpact(level, player, hit, ABSOLUTE_FREEZE.shape().range());
+				}
+			}
 		}
 	}
 

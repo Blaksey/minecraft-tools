@@ -23,8 +23,7 @@ final class IceTerrain {
 
 	static void impact(ServerLevel level, Player player, BlockHitResult hit) {
 		BlockPos struck = hit.getBlockPos();
-		if (!player.mayBuild() || !level.getGameRules().get(GameRules.MOB_GRIEFING)
-				|| !level.isLoaded(struck) || !player.mayInteract(level, struck)) {
+		if (!allowed(level, player, struck)) {
 			return;
 		}
 		BlockState surface = level.getBlockState(struck);
@@ -50,36 +49,18 @@ final class IceTerrain {
 					continue;
 				}
 				BlockPos pos = center.offset(x, 0, z);
-				if (!level.getWorldBorder().isWithinBounds(pos) || !level.isLoaded(pos)
-						|| !level.isLoaded(center.offset(x, 0, 0)) || !level.isLoaded(center.offset(0, 0, z))
-						|| !player.mayInteract(level, pos)) {
-					continue;
-				}
-				BlockState old = level.getBlockState(pos);
-				boolean refresh = old.is(TemporaryIce.ICE);
-				if (!refresh && !old.is(Blocks.AIR) && !source(old)) {
-					continue;
-				}
-				if (old.isAir() && level.getBlockState(pos.below()).hasBlockEntity()) {
-					continue;
-				}
-				BlockState ice = TemporaryIce.fresh(!old.getFluidState().isEmpty());
-				if (old == ice || !level.isEmptyBlock(pos.above())
-						|| (!refresh && !level.isUnobstructed(ice, pos, CollisionContext.empty()))) {
+				if (!reachable(level, player, center, pos) || !level.isEmptyBlock(pos.above())) {
 					continue;
 				}
 				if (level.clip(new ClipContext(from, from.add(x, 0, z), ClipContext.Block.COLLIDER,
 						ClipContext.Fluid.NONE, player)).getType() != HitResult.Type.MISS) {
 					continue;
 				}
-				if (!TerrainBudget.reserve(level, 1)) {
+				Result result = place(level, pos);
+				if (result == Result.BUSY) {
 					return;
 				}
-				if (refresh) {
-					level.setBlock(pos, ice, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-				} else {
-					placed |= level.setBlockAndUpdate(pos, ice);
-				}
+				placed |= result == Result.PLACED;
 			}
 		}
 		if (placed && level.getGameTime() % 4 < 2) {
@@ -87,7 +68,45 @@ final class IceTerrain {
 		}
 	}
 
-	private static boolean source(BlockState state) {
+	static boolean allowed(ServerLevel level, Player player, BlockPos pos) {
+		return player.mayBuild() && level.getGameRules().get(GameRules.MOB_GRIEFING)
+				&& level.isLoaded(pos) && level.getWorldBorder().isWithinBounds(pos) && player.mayInteract(level, pos);
+	}
+
+	// All patterns extend less than a chunk along each axis. Check both corners before tracing diagonally.
+	static boolean reachable(ServerLevel level, Player player, BlockPos center, BlockPos pos) {
+		return level.isInsideBuildHeight(pos) && level.getWorldBorder().isWithinBounds(pos) && level.isLoaded(pos)
+				&& level.isLoaded(new BlockPos(center.getX(), pos.getY(), pos.getZ()))
+				&& level.isLoaded(new BlockPos(pos.getX(), pos.getY(), center.getZ()))
+				&& player.mayInteract(level, pos);
+	}
+
+	enum Result { SKIP, PLACED, BUSY }
+
+	static Result place(ServerLevel level, BlockPos pos) {
+		BlockState old = level.getBlockState(pos);
+		boolean refresh = old.is(TemporaryIce.ICE);
+		if (!refresh && !old.is(Blocks.AIR) && !source(old)) {
+			return Result.SKIP;
+		}
+		if (old.isAir() && level.getBlockState(pos.below()).hasBlockEntity()) {
+			return Result.SKIP;
+		}
+		BlockState ice = TemporaryIce.fresh(!old.getFluidState().isEmpty());
+		if (old == ice || (!refresh && !level.isUnobstructed(ice, pos, CollisionContext.empty()))) {
+			return Result.SKIP;
+		}
+		if (!TerrainBudget.reserve(level, 1)) {
+			return Result.BUSY;
+		}
+		if (refresh) {
+			level.setBlock(pos, ice, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+			return Result.SKIP;
+		}
+		return level.setBlockAndUpdate(pos, ice) ? Result.PLACED : Result.SKIP;
+	}
+
+	static boolean source(BlockState state) {
 		return state.is(Blocks.WATER) && state.getFluidState().isSource();
 	}
 }

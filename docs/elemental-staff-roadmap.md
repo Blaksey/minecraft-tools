@@ -144,6 +144,8 @@ See [Fireball spell checks](staffs/fireball.md#balance-and-playtests) for attack
 
 - [x] 22. Ice Tornado passed player testing. Add [temporary ice paths](staffs/frost.md#chunk-22--temporary-ice-paths) to standard Absolute Zero. Fire and Frost beam edits share a per-level budget of 184 edits per tick including ice aging and thaw.
 
+- [x] 23. Standard Absolute Zero placement passed on land and water. Add [charged walls and glaciers](staffs/frost.md#chunk-23--charged-walls-and-glaciers) with bounded growth and automatic thaw.
+
 ## Spell selection checks
 
 Press G while holding a staff. The wheel opens over live gameplay and does not
