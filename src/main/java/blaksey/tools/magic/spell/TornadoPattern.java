@@ -1,10 +1,17 @@
 package blaksey.tools.magic.spell;
 
 import blaksey.tools.magic.CastTier;
+import net.minecraft.world.phys.Vec3;
 
-record TornadoPattern(int count, double radius, int height, int lifetime, double speed,
-		int durability) {
-	static TornadoPattern select(CastTier tier, boolean empowered) {
+public record TornadoPattern(int count, double radius, int height, int lifetime, double speed,
+		int durability, Formation formation) {
+	public enum Formation { FAN, CROSSING, RING }
+
+	public TornadoPattern(int count, double radius, int height, int lifetime, double speed, int durability) {
+		this(count, radius, height, lifetime, speed, durability, Formation.FAN);
+	}
+
+	public static TornadoPattern select(CastTier tier, boolean empowered) {
 		return switch (tier) {
 			case STANDARD -> empowered ? new TornadoPattern(1, 5, 8, 80, 0.30, 5)
 					: new TornadoPattern(1, 3, 5, 60, 0.22, 2);
@@ -17,6 +24,25 @@ record TornadoPattern(int count, double radius, int height, int lifetime, double
 
 	double angle(int index) {
 		return Math.toRadians(18 * (index - count / 2));
+	}
+
+	// Advance by the change in offset so each funnel still checks the ground along its own path.
+	Vec3 step(Vec3 forward, int index, int age) {
+		if (formation == Formation.FAN) {
+			return forward.yRot((float) angle(index)).scale(speed);
+		}
+		Vec3 side = new Vec3(forward.z, 0, -forward.x);
+		return forward.scale(speed).add(offset(forward, side, index, age + 1))
+				.subtract(offset(forward, side, index, age));
+	}
+
+	private Vec3 offset(Vec3 forward, Vec3 side, int index, int ticks) {
+		if (formation == Formation.CROSSING) {
+			return side.scale((index == 0 ? 1 : -1) * 6 * Math.sin(ticks * Math.PI / 56));
+		}
+		double phase = Math.TAU * (index / (double) count + ticks / 120.0);
+		double distance = 8 * Math.min(1, ticks / 40.0);
+		return side.scale(Math.cos(phase) * distance).add(forward.scale(Math.sin(phase) * distance));
 	}
 
 	record Wind(double x, double y, double z) {}

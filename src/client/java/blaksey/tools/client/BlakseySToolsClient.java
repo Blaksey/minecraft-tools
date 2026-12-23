@@ -2,7 +2,7 @@ package blaksey.tools.client;
 
 import blaksey.tools.CycleSpellPayload;
 import blaksey.tools.BeamPayload;
-import blaksey.tools.FireTornadoPayload;
+import blaksey.tools.TornadoPayload;
 import blaksey.tools.FrostPayload;
 import blaksey.tools.SelectSpellPayload;
 import blaksey.tools.ToggleChargePayload;
@@ -27,8 +27,8 @@ public class BlakseySToolsClient implements ClientModInitializer {
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, IceShard.TYPE, IceShardRenderer::new);
 		ClientPlayNetworking.registerGlobalReceiver(BeamPayload.TYPE,
 				(frame, context) -> BeamParticles.draw(context.client(), frame));
-		ClientPlayNetworking.registerGlobalReceiver(FireTornadoPayload.TYPE,
-				(frame, context) -> TornadoEmber.spawn(context.client(), frame));
+		ClientPlayNetworking.registerGlobalReceiver(TornadoPayload.TYPE,
+				(frame, context) -> TornadoParticle.spawn(context.client(), frame));
 		ClientPlayNetworking.registerGlobalReceiver(FrostPayload.TYPE,
 				(frame, context) -> FrostParticle.spawn(context.client(), frame));
 		KeyMapping toggle = KeyMappingHelper.registerKeyMapping(new KeyMapping(

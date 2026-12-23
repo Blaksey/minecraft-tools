@@ -22,9 +22,15 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
 public record TornadoSpell(Effects effects) implements Spell.Charged {
+	@FunctionalInterface
+	public interface Contact {
+		void affect(ServerLevel level, Mob mob, int age);
+	}
+
 	public interface Effects {
 		String readyMessage();
-		void affect(Mob mob, boolean empowered);
+		TornadoPattern pattern(CastTier tier, boolean empowered);
+		Contact contact(Player caster, boolean empowered);
 		void tick(ServerLevel level, Vec3 base, Vec3 travel, double radius, int height, int age,
 				CastTier tier, boolean empowered);
 	}
@@ -52,7 +58,7 @@ public record TornadoSpell(Effects effects) implements Spell.Charged {
 
 	@Override
 	public Optional<Cost> cast(ServerLevel level, Player player, CastTier tier, boolean empowered) {
-		TornadoPattern pattern = TornadoPattern.select(tier, empowered);
+		TornadoPattern pattern = effects.pattern(tier, empowered);
 		Vec3 forward = Vec3.directionFromRotation(0, player.getYRot());
 		Vec3 eye = player.getEyePosition();
 		Vec3 start = eye.add(forward.scale(3));
@@ -65,9 +71,9 @@ public record TornadoSpell(Effects effects) implements Spell.Charged {
 		}
 
 		List<Funnel> funnels = ACTIVE.computeIfAbsent(level, key -> new ArrayList<>());
+		Contact contact = effects.contact(player, empowered);
 		for (int i = 0; i < pattern.count(); i++) {
-			Vec3 travel = forward.yRot((float) pattern.angle(i)).scale(pattern.speed());
-			funnels.add(new Funnel(floor.getLocation(), travel, pattern, effects, tier, empowered));
+			funnels.add(new Funnel(floor.getLocation(), forward, i, pattern, effects, contact, tier, empowered));
 		}
 		level.playSound(null, player.getX(), player.getY(), player.getZ(),
 				SoundEvents.WIND_CHARGE_THROW.value(), SoundSource.PLAYERS, 1.0F, empowered ? 0.55F : 0.85F);
@@ -94,16 +100,21 @@ public record TornadoSpell(Effects effects) implements Spell.Charged {
 
 	private static final class Funnel {
 		private Vec3 base;
-		private final Vec3 travel;
+		private final Vec3 forward;
+		private final int index;
+		private final Contact contact;
 		private final TornadoPattern pattern;
 		private final Effects effects;
 		private final CastTier tier;
 		private final boolean empowered;
 		private int age;
 
-		Funnel(Vec3 base, Vec3 travel, TornadoPattern pattern, Effects effects, CastTier tier, boolean empowered) {
+		Funnel(Vec3 base, Vec3 forward, int index, TornadoPattern pattern, Effects effects, Contact contact,
+				CastTier tier, boolean empowered) {
 			this.base = base;
-			this.travel = travel;
+			this.forward = forward;
+			this.index = index;
+			this.contact = contact;
 			this.pattern = pattern;
 			this.effects = effects;
 			this.tier = tier;
@@ -111,6 +122,7 @@ public record TornadoSpell(Effects effects) implements Spell.Charged {
 		}
 
 		boolean tick(ServerLevel level) {
+			Vec3 travel = pattern.step(forward, index, age);
 			Vec3 next = base.add(travel);
 			if (!available(level, next)) {
 				return false;
@@ -122,16 +134,17 @@ public record TornadoSpell(Effects effects) implements Spell.Charged {
 				return false;
 			}
 			base = floor.getLocation();
-			pullMobs(level);
+			pullMobs(level, travel);
 			effects.tick(level, base, travel, pattern.radius(), pattern.height(), age, tier, empowered);
-			if (age % 32 == 0) {
+			// Stagger the wind so a whole formation doesn't play the same sound at once.
+			if (age % 32 == index * 32 / pattern.count()) {
 				level.playSound(null, base.x, base.y, base.z, SoundEvents.BREEZE_IDLE_AIR,
 						SoundSource.PLAYERS, 0.8F, empowered ? 0.7F : 1.0F);
 			}
 			return ++age < pattern.lifetime();
 		}
 
-		private void pullMobs(ServerLevel level) {
+		private void pullMobs(ServerLevel level, Vec3 travel) {
 			double r = pattern.radius();
 			AABB area = new AABB(base.add(-r, -1, -r), base.add(r, pattern.height(), r));
 			Vec3 origin = base.add(0, 0.8, 0);
@@ -147,7 +160,7 @@ public record TornadoSpell(Effects effects) implements Spell.Charged {
 				Vec3 velocity = travel.add(wind.x(), wind.y(), wind.z());
 				mob.setDeltaMovement(mob.getDeltaMovement().lerp(velocity, 0.55));
 				mob.needsSync = true;
-				effects.affect(mob, empowered);
+				contact.affect(level, mob, age);
 			}
 		}
 	}

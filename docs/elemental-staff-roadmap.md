@@ -1,6 +1,6 @@
 # Elemental staff roadmap
 
-**Playable today** — [Fireball Staff](staffs/fireball.md) has five spells and 30 casts. The B toggle, one-second charge and stronger Inferno terrain effects have passed player testing. [Frost Staff](staffs/frost.md) has Ice Shard and Frost Beam with 12 combat casts. Freeze and shatter passed player testing in Chunk 18.
+**Playable today** — [Fireball Staff](staffs/fireball.md) has five spells and 30 casts. The B toggle, one-second charge and stronger Inferno terrain effects have passed player testing. [Frost Staff](staffs/frost.md) has Ice Shard, Frost Beam and Ice Tornado with 18 combat casts. Freeze and shatter and all six Frost Beam variants passed player testing.
 
 Each staff page has two spell tables. Three tiers across two modes give six casts per spell. Six spells on each of eight staffs would give 288 casts before combinations. Unimplemented spells are proposals.
 
@@ -139,6 +139,8 @@ See [Fireball spell checks](staffs/fireball.md#balance-and-playtests) for attack
 - [x] 18. Add timed Frost buildup, thawing and shatter damage to Ice Shard. See the [Frost guide](staffs/frost.md#freeze-and-shatter) for checks.
 - [x] 19. Complete Ice Shard with spreads, explosive clusters, a barrage and a glacier. Retest the shared launcher with Fireball and Chain Explosion.
 - [x] 20. Add Frost Beam combat. Both elements share beam timing, targeting, client frames and sound lifetime. The new `beam` packet replaces `fire_beam`, so use matching builds on clients and servers. See [Frost Beam checks](staffs/frost.md#chunk-20--frost-beam-combat).
+
+- [x] 21. Add [Ice Tornado](staffs/frost.md#chunk-21--ice-tornado) with shared fan, crossing and orbit paths. Fire and Frost share wind, terrain following and the `tornado` packet, which replaces `fire_tornado`. Use matching builds on clients and servers.
 
 ## Spell selection checks
 

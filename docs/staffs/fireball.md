@@ -113,7 +113,7 @@ level. Radius and height are in blocks per funnel. Costs apply once per cast.
 | Inferno | Fire tornado | 1 | 8 | 14 | 7s | 10 |
 | Inferno | Firestorm | 5 | 6 | 12 | 8s | 22 |
 
-- Watch a single funnel from the side. Follow a bright ember as it moves around the axis, rises and fades. [TornadoEmber](../../src/client/java/blaksey/tools/client/TornadoEmber.java) controls the visual motion.
+- Watch a single funnel from the side. Follow a bright ember as it moves around the axis, rises and fades. [TornadoParticle](../../src/client/java/blaksey/tools/client/TornadoParticle.java) controls the visual motion.
 - Try a group of mobs on flat ground. Check inward pull, rotation, lift and release when the funnel passes or expires. Players should stay outside the wind effect.
 - Check that dry, fire-vulnerable mobs ignite. Standard casts leave no fire trail. Enhanced and ultimate casts can light the ground when mob griefing is enabled.
 - Check the one-second Firestorm cue and watch the funnels spread into a fan. Compare frame rate in both modes.

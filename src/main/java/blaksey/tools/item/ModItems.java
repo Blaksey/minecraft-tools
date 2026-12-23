@@ -7,6 +7,7 @@ import blaksey.tools.magic.element.FireElement;
 import blaksey.tools.magic.element.FireTornado;
 import blaksey.tools.magic.element.frost.FrostBeam;
 import blaksey.tools.magic.element.frost.FrostElement;
+import blaksey.tools.magic.element.frost.FrostTornado;
 import blaksey.tools.magic.spell.ChainSpell;
 import blaksey.tools.magic.spell.MeteorSpell;
 import blaksey.tools.magic.spell.ProjectileSpell;
@@ -56,7 +57,8 @@ public final class ModItems {
 	private static final FrostElement FROST = new FrostElement();
 	private static final SpellBook FROST_SPELLS = new SpellBook(List.of(
 			new SpellBook.Entry(BlakseySTools.id("ice_shard"), new ProjectileSpell(FROST)),
-			new SpellBook.Entry(BlakseySTools.id("frost_beam"), FrostBeam.SPELL)
+			new SpellBook.Entry(BlakseySTools.id("frost_beam"), FrostBeam.SPELL),
+			new SpellBook.Entry(BlakseySTools.id("ice_tornado"), new TornadoSpell(new FrostTornado()))
 	));
 	public static final Item FROST_STAFF = Registry.register(
 			BuiltInRegistries.ITEM, FROST_KEY,

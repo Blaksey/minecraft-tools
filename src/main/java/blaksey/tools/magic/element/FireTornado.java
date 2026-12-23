@@ -1,14 +1,13 @@
 package blaksey.tools.magic.element;
 
-import blaksey.tools.FireTornadoPayload;
+import blaksey.tools.TornadoPayload;
 import blaksey.tools.magic.CastTier;
+import blaksey.tools.magic.spell.TornadoPattern;
 import blaksey.tools.magic.spell.TornadoSpell;
-import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.Vec3;
@@ -20,10 +19,17 @@ public final class FireTornado implements TornadoSpell.Effects {
 	}
 
 	@Override
-	public void affect(Mob mob, boolean empowered) {
-		if (!mob.fireImmune() && !mob.isInWaterOrRain()) {
-			mob.igniteForSeconds(empowered ? 6 : 3);
-		}
+	public TornadoPattern pattern(CastTier tier, boolean empowered) {
+		return TornadoPattern.select(tier, empowered);
+	}
+
+	@Override
+	public TornadoSpell.Contact contact(Player caster, boolean empowered) {
+		return (level, mob, age) -> {
+			if (!mob.fireImmune() && !mob.isInWaterOrRain()) {
+				mob.igniteForSeconds(empowered ? 6 : 3);
+			}
+		};
 	}
 
 	@Override
@@ -43,12 +49,7 @@ public final class FireTornado implements TornadoSpell.Effects {
 		if (age % 3 != 0) {
 			return;
 		}
-		var frame = new FireTornadoPayload(base, travel, radius, height, age);
-		for (var player : PlayerLookup.around(level, base, 64)) {
-			if (ServerPlayNetworking.canSend(player, FireTornadoPayload.TYPE)) {
-				ServerPlayNetworking.send(player, frame);
-			}
-		}
+		new TornadoPayload(base, travel, radius, height, age, TornadoPayload.Style.FIRE).send(level);
 		level.sendParticles(ParticleTypes.LARGE_SMOKE, base.x, base.y + height, base.z,
 				5, radius * 0.35, 0.35, radius * 0.35, 0.04);
 	}
