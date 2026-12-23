@@ -1,10 +1,12 @@
 package blaksey.tools.magic.element.frost;
 
+import blaksey.tools.FrostPayload;
 import blaksey.tools.magic.CastTier;
 import blaksey.tools.magic.spell.SkyTarget;
 import blaksey.tools.magic.spell.Spell;
 import blaksey.tools.magic.terrain.TemporaryIce;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -28,11 +30,14 @@ public final class GlacialSpike implements Spell.Charged {
 	// Height, base radius, impact radius, damage and durability.
 	record Pattern(int height, int width, int reach, int damage, int cost) {}
 
-	static Pattern pattern(CastTier tier) {
+	private static final Pattern ERUPTION = new Pattern(28, 12, 12, 22, 25);
+	private static final List<BlockPos> MOUNTAIN = mountain(ERUPTION);
+
+	static Pattern pattern(CastTier tier, boolean empowered) {
 		return switch (tier) {
-			case STANDARD -> new Pattern(8, 2, 3, 8, 3);
-			case ENHANCED -> new Pattern(7, 2, 3, 10, 6);
-			case ULTIMATE -> new Pattern(12, 2, 4, 14, 12);
+			case STANDARD -> empowered ? new Pattern(18, 4, 5, 12, 6) : new Pattern(8, 2, 3, 8, 3);
+			case ENHANCED -> empowered ? new Pattern(16, 4, 5, 16, 13) : new Pattern(7, 2, 3, 10, 6);
+			case ULTIMATE -> empowered ? ERUPTION : new Pattern(12, 2, 4, 14, 12);
 		};
 	}
 
@@ -49,11 +54,11 @@ public final class GlacialSpike implements Spell.Charged {
 			player.sendOverlayMessage(Component.translatable("message.blakseys-tools.spike_miss"));
 			return Optional.empty();
 		}
-		var profile = pattern(tier);
+		var profile = pattern(tier, empowered);
 		var peaks = new ArrayList<IceFormation.Peak>();
 		var forward = Vec3.directionFromRotation(0, player.getYRot());
 		BlockPos previous = base;
-		for (var point : layout(tier, forward)) {
+		for (var point : layout(tier, forward, empowered)) {
 			BlockPos from = tier == CastTier.ENHANCED ? previous : base;
 			BlockPos column = base.offset(point.offset()).atY(from.getY());
 			BlockPos center = point.delay() == 0 ? base : neighbor(level, from, column);
@@ -64,7 +69,7 @@ public final class GlacialSpike implements Spell.Charged {
 				continue;
 			}
 			previous = center;
-			var cells = shape(profile.height() - point.trim(), profile.width());
+			var cells = shape(profile, point.trim());
 			peaks.add(new IceFormation.Peak(center, cells, point.delay()));
 		}
 		Set<Integer> struck = new HashSet<>();
@@ -80,22 +85,36 @@ public final class GlacialSpike implements Spell.Charged {
 
 	record Point(BlockPos offset, int delay, int trim) {}
 
-	static List<Point> layout(CastTier tier, Vec3 forward) {
+	static List<Point> layout(CastTier tier, Vec3 forward, boolean empowered) {
 		var points = new ArrayList<Point>();
 		points.add(new Point(BlockPos.ZERO, 0, 0));
-		if (tier == CastTier.STANDARD) {
+		if (empowered && tier == CastTier.ULTIMATE) {
 			return points;
 		}
-		for (int i = 0; i < 6; i++) {
-			boolean line = tier == CastTier.ENHANCED;
-			Vec3 offset = line ? forward.scale(3 * (i + 1)) : forward.yRot((float) (i * Math.TAU / 6)).scale(5);
-			points.add(new Point(BlockPos.containing(offset.add(0.5, 0, 0.5)),
-					line ? (i + 1) * 3 : 3 + i % 2 * 2, line ? i % 2 : 2 + i % 4));
+		if (tier == CastTier.ENHANCED) {
+			int step = empowered ? 5 : 3;
+			for (int i = 1; i <= 6; i++) {
+				var offset = forward.scale(step * i);
+				points.add(new Point(BlockPos.containing(offset.add(0.5, 0, 0.5)),
+						step * i, empowered ? (i * 3) % 7 : (i - 1) % 2));
+			}
+		} else if (empowered || tier == CastTier.ULTIMATE) {
+			int count = empowered ? 3 : 6;
+			for (int i = 0; i < count; i++) {
+				var offset = forward.yRot((float) (i * Math.TAU / count)).scale(5);
+				points.add(new Point(BlockPos.containing(offset.add(0.5, 0, 0.5)),
+						3 + i % 2 * 2, empowered ? 5 + i * 2 : 2 + i % 4));
+			}
 		}
 		return points;
 	}
 
-	static List<BlockPos> shape(int height, int width) {
+	static List<BlockPos> shape(Pattern profile, int trim) {
+		if (profile == ERUPTION) {
+			return MOUNTAIN;
+		}
+		int height = profile.height() - trim;
+		int width = profile.width();
 		var cells = new ArrayList<BlockPos>();
 		for (int y = 0; y < height; y++) {
 			double radius = width * (1 - (double) y / height) + 0.35;
@@ -107,6 +126,32 @@ public final class GlacialSpike implements Spell.Charged {
 				}
 			}
 		}
+		return List.copyOf(cells);
+	}
+
+	// Six ridges join the summit to shorter satellite peaks. Fill each column from below,
+	// then grow each slice outward from the center under the shared terrain budget.
+	private static List<BlockPos> mountain(Pattern profile) {
+		var cells = new ArrayList<BlockPos>();
+		int width = profile.width();
+		for (int x = -width; x <= width; x++) {
+			for (int z = -width; z <= width; z++) {
+				double distance = Math.hypot(x, z);
+				if (distance > width) {
+					continue;
+				}
+				double ridge = Math.pow(Math.cos(3 * Math.atan2(z, x)), 4);
+				double slope = (width - distance) * (1.1 + 0.7 * ridge);
+				double summit = profile.height() - 3.5 * distance;
+				double spur = ridge * (17 - 3 * Math.abs(distance - 7));
+				int height = (int) Math.max(summit, Math.max(slope, spur) + Math.floorMod(7 * x + z * x + 5 * z, 3));
+				for (int y = -2; y < height; y++) {
+					cells.add(new BlockPos(x, y, z));
+				}
+			}
+		}
+		cells.sort(Comparator.<BlockPos>comparingInt(BlockPos::getY)
+				.thenComparingDouble(pos -> pos.distSqr(BlockPos.ZERO)));
 		return List.copyOf(cells);
 	}
 
@@ -149,6 +194,10 @@ public final class GlacialSpike implements Spell.Charged {
 			boolean empowered, Set<Integer> struck) {
 		Vec3 origin = Vec3.atBottomCenterOf(center).add(0, 1.1, 0);
 		int radius = profile.reach();
+		if (profile == ERUPTION) {
+			FreezeEffect.showFrost(level, new FrostPayload(0, origin, radius, FrostPayload.Style.ZERO, 12));
+			level.playSound(null, center, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 3.5F, 0.55F);
+		}
 		FreezeEffect.showBurst(level, origin, radius);
 		level.playSound(null, center, SoundEvents.ICE_BALL_BREAK, SoundSource.PLAYERS, 2.0F, empowered ? 0.5F : 0.8F);
 		level.sendParticles(ParticleTypes.SNOWFLAKE, origin.x, origin.y, origin.z, 32, 0.65, 1, 0.65, 0.18);

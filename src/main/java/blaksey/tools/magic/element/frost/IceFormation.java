@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -34,8 +35,9 @@ public final class IceFormation {
 	private final BlockPos center;
 	private final List<BlockPos> offsets;
 	private final long expires;
-	private long nextGrowth = Long.MIN_VALUE;
-	private Growth impact;
+	private final Growth impact;
+	private long nextGrowth;
+	private boolean started;
 	private int cursor;
 
 	@FunctionalInterface
@@ -43,11 +45,13 @@ public final class IceFormation {
 		void erupt(ServerLevel level, Player player, BlockPos center);
 	}
 
-	private IceFormation(Player player, BlockPos center, List<BlockPos> offsets, long expires) {
+	private IceFormation(Player player, BlockPos center, List<BlockPos> offsets, long start, Growth impact) {
 		this.owner = player.getUUID();
 		this.center = center;
 		this.offsets = offsets;
-		this.expires = expires;
+		this.impact = impact;
+		this.nextGrowth = start;
+		this.expires = start + (impact == null ? 40 : 100);
 	}
 
 	public static void initialize() {
@@ -102,7 +106,7 @@ public final class IceFormation {
 			return;
 		}
 		var offsets = glacier ? GLACIER : wall(side ? face : player.getDirection(), side);
-		var job = new IceFormation(player, center, offsets, level.getGameTime() + 40);
+		var job = new IceFormation(player, center, offsets, level.getGameTime(), null);
 		if (glacier) {
 			queue.addLast(job);
 		} else {
@@ -119,10 +123,7 @@ public final class IceFormation {
 		}
 		for (var peak : peaks) {
 			long start = level.getGameTime() + peak.delay();
-			var job = new IceFormation(player, peak.center(), peak.cells(), start + 100);
-			job.nextGrowth = start;
-			job.impact = impact;
-			queue.addLast(job);
+			queue.addLast(new IceFormation(player, peak.center(), peak.cells(), start, impact));
 		}
 		return true;
 	}
@@ -159,6 +160,14 @@ public final class IceFormation {
 		return List.copyOf(cells);
 	}
 
+	static int layerEnd(List<BlockPos> cells, int start, int end) {
+		int limit = cells.get(start).getY() + 2;
+		while (cells.get(end - 1).getY() >= limit) {
+			end--;
+		}
+		return end;
+	}
+
 	private static void grow(ServerLevel level) {
 		var queue = ACTIVE.get(level);
 		if (queue == null || !level.tickRateManager().runsNormally()) {
@@ -178,21 +187,18 @@ public final class IceFormation {
 					|| !player.isAlive() || player.isSpectator() || !level.isLoaded(job.center)) {
 				continue;
 			}
-			if (job.impact != null) {
+			if (!job.started && job.impact != null) {
 				job.impact.erupt(level, player, job.center);
-				job.impact = null;
+				job.started = true;
 			}
 			if (!IceTerrain.allowed(level, player, job.center)) {
 				continue;
 			}
 			int before = job.cursor;
 			int end = Math.min(job.offsets.size(), before + Math.min(remaining, 128));
-			if (job.nextGrowth != Long.MIN_VALUE) {
+			if (job.impact != null) {
 				// Reveal at most two vertical layers per tick, even on small spires.
-				int limit = job.offsets.get(before).getY() + 2;
-				while (job.offsets.get(end - 1).getY() >= limit) {
-					end--;
-				}
+				end = layerEnd(job.offsets, before, end);
 				job.nextGrowth = level.getGameTime() + 1;
 			}
 			boolean placed = false;
@@ -204,8 +210,15 @@ public final class IceFormation {
 				placed |= result == IceTerrain.Result.PLACED;
 				job.cursor++;
 			}
-			if (placed && (before == 0 || level.getGameTime() % 4 == 0)) {
-				level.playSound(null, job.center, SoundEvents.BRITTLE_ICE_CRACK, SoundSource.PLAYERS, 1.6F, 0.7F);
+			boolean summit = job.impact != null && job.cursor == job.offsets.size();
+			if (placed && (before == 0 || level.getGameTime() % 4 == 0 || summit)) {
+				BlockPos sound = job.center;
+				if (job.impact != null) {
+					sound = sound.above(job.offsets.get(job.cursor - 1).getY());
+					level.sendParticles(ParticleTypes.SNOWFLAKE, sound.getX() + 0.5, sound.getY() + 1.1,
+							sound.getZ() + 0.5, 16, 0.6, 0.25, 0.6, 0.1);
+				}
+				level.playSound(null, sound, SoundEvents.BRITTLE_ICE_CRACK, SoundSource.PLAYERS, 1.6F, 0.7F);
 			}
 			remaining -= job.cursor - before;
 			if (job.cursor < job.offsets.size()) {

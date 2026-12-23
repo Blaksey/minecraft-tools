@@ -16,7 +16,7 @@ Chunk 17 started with a single piercing crystal for each input. Chunk 19 adds th
 | Charged tap | 8 | 12 | 2 |
 | Charged hold for 20 ticks and release | 10 | 14 | 3 |
 
-Damage is in points before armor and shatter bonuses. Ice Shard, Frost Beam, Ice Tornado, Frost Nova and Blizzard are implemented. The design tables include future spells and terrain effects.
+Damage is in points before armor and shatter bonuses. All six spells and 36 casts are implemented. Glacial Spike awaits player testing.
 
 ### Implementation plan
 
@@ -30,7 +30,7 @@ Damage is in points before armor and shatter bonuses. Ice Shard, Frost Beam, Ice
 - [x] 24. Frost Nova.
 - [x] 25. Blizzard.
 - [x] 26. Glacial Spike and staggered ice growth.
-- [ ] 27. Absolute Zero formations and Glacial Eruption.
+- [x] 27. Absolute Zero formations and Glacial Eruption.
 - [ ] 28. Balance and regression checks across both staffs.
 
 ### Validation
@@ -47,7 +47,7 @@ Chunk 17 passed the offline build and Fabric server settings initialization. Res
 
 - Line up two mobs, a solid wall and a third mob. Both exposed mobs should take damage once per shard. The wall and third mob should remain intact. Repeat rapidly while flying.
 - Press R for a blue tint and faster shot. Toggle B independently. Check tap and hold, including the ready message and sound after one second.
-- G should show Ice Shard, Frost Beam, Ice Tornado, Frost Nova and Blizzard on shortcuts 1–5. V and Shift + V should switch between them. Switch to Fireball and check all five wheel shortcuts and a normal Fireball cast. Reload and verify each staff kept its settings.
+- G should show Ice Shard, Frost Beam, Ice Tornado, Frost Nova, Blizzard and Glacial Spike on shortcuts 1–6. V and Shift + V should switch between them. Switch to Fireball and check all five wheel shortcuts and a normal Fireball cast. Reload and verify each staff kept its settings.
 - Craft the staff and check the costs above in Survival. Creative should preserve durability.
 
 ## Normal
@@ -277,6 +277,25 @@ Press G then 6 for Glacial Spike (`blakseys-tools:glacial_spike`). Aim at a mob 
 | Charged hold | A 12-block spire surrounded by six shorter pillars | 4 | 14 | 12 |
 
 Each peak hits exposed mobs as it erupts. Overlapping peaks share one direct hit per mob per cast. A hit freezes surviving mobs or shatters already frozen ones. Shatter fragments can still damage nearby targets. Spikes share the beam's terrain protections, growth queue, edit budget and automatic thaw. When mob griefing is disabled, combat and burst effects still work.
+
+## Chunk 27 — Absolute Zero formations
+
+| Absolute Zero | Shape | Impact radius per peak | Damage | Durability |
+| --- | --- | ---: | ---: | ---: |
+| Standard | An 18-block tower with three smaller spires | 5 | 12 | 6 |
+| Charged tap | Seven peaks, 10–16 blocks high, advancing 30 blocks | 5 | 16 | 13 |
+| Charged hold | Glacial Eruption raises a six-ridged mountain up to 25 blocks across and 28 high | 12 | 22 | 25 |
+
+Glacial Eruption hits once at the base and grows outward and upward over about two seconds on open ground. It can fill gaps up to two blocks below the base. Ice thaws after about 25–30 seconds of loaded time. Competing terrain edits can delay growth and thaw. The queue accepts up to 16 pending formations per level, counting each peak separately. A full queue rejects casts without charging durability. Unfinished peaks expire five seconds after their scheduled start.
+
+**Automated checks.** The offline build and Fabric server settings initialization passed. Temporary checks covered all six profiles across 360 headings, ordered layers, unique cells, six-slot wheel geometry and the earlier Frost spells. Glacial Eruption took 39 simulated growth ticks for 4,334 candidate cells without competing edits.
+
+**Player testing pending for chunks 26–27.**
+
+- Try G then 6 and cycle across the last slot in both directions. Compare both standard casts on open ground beside mobs.
+- Aim charged taps along a slope, across a shoreline and toward a wall. Check the spacing and how the line stops at steep changes.
+- Compare the pillar cluster and Glacial Eruption from the air. Check impact timing, frame rate and the sound as the ice rises.
+- Check water restoration after thaw. Retest beam walls and glaciers while spikes grow and check that existing structures remain intact.
 
 ### Future terrain experiments
 
