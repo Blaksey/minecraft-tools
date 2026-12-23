@@ -29,7 +29,8 @@ Damage is in points before armor and shatter bonuses. Ice Shard, Frost Beam, Ice
 - [x] 23. Charged walls and glaciers.
 - [x] 24. Frost Nova.
 - [x] 25. Blizzard.
-- [ ] 26–27. Glacial Spike and large terrain effects.
+- [x] 26. Glacial Spike and staggered ice growth.
+- [ ] 27. Absolute Zero formations and Glacial Eruption.
 - [ ] 28. Balance and regression checks across both staffs.
 
 ### Validation
@@ -258,12 +259,24 @@ Storms pulse immediately and once per second against exposed mobs. Roofs shelter
 
 **Automated checks.** The offline build and Fabric server settings initialization passed. Temporary checks covered all six profiles, paths over 72 headings, projectile counts, Frost effect packets, five-slot wheel geometry and previous Frost spells.
 
-**Player testing pending.** Use matching client and server builds for the snow and hail effects.
+**Player feedback.** Blizzard passed playtesting. Keep the current snow and hail effects.
 
 - Cast beside a roof and compare sheltered mobs with exposed ones. Check freeze and shatter timing.
 - Compare both charged taps across a slope and water. Fly through the storm and check crosshair visibility.
 - Compare both ultimates for impact, sound and frame rate with overlapping storms.
 - Retest Fireball Staff Meteor targeting on a block and a mob after the targeting code was shared.
+
+## Chunk 26 — Glacial Spike
+
+Press G then 6 for Glacial Spike (`blakseys-tools:glacial_spike`). Aim at a mob near the ground, solid ground or still water within 48 blocks. The line starts at the target and continues away from you along your horizontal facing.
+
+| Normal | Shape | Impact radius per peak | Damage | Durability |
+| --- | --- | ---: | ---: | ---: |
+| Standard | One 8-block spire | 3 | 8 | 3 |
+| Charged tap | Seven 6–7 block spikes, three blocks apart | 3 | 10 | 6 |
+| Charged hold | A 12-block spire surrounded by six shorter pillars | 4 | 14 | 12 |
+
+Each peak hits exposed mobs as it erupts. Overlapping peaks share one direct hit per mob per cast. A hit freezes surviving mobs or shatters already frozen ones. Shatter fragments can still damage nearby targets. Spikes share the beam's terrain protections, growth queue, edit budget and automatic thaw. When mob griefing is disabled, combat and burst effects still work.
 
 ### Future terrain experiments
 

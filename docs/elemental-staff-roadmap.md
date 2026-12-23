@@ -147,6 +147,7 @@ See [Fireball spell checks](staffs/fireball.md#balance-and-playtests) for attack
 - [x] 23. Standard Absolute Zero placement passed on land and water. Add [charged walls and glaciers](staffs/frost.md#chunk-23--charged-walls-and-glaciers) with bounded growth and automatic thaw.
 - [x] 24. Walls and glaciers passed player testing at their current size. Add [Frost Nova](staffs/frost.md#chunk-24--frost-nova) with shared radial waves, frozen statues and Ice Age. Use matching client and server builds for the new Frost effects.
 - [x] 25. Frost Nova passed player testing. Add [Blizzard](staffs/frost.md#chunk-25--blizzard) with shared Meteor targeting, moving storms, falling icicles and Eternal Winter.
+- [x] 26. Blizzard passed player testing. Add [Glacial Spike](staffs/frost.md#chunk-26--glacial-spike) on shortcut 6 with layered growth, traveling spikes and clustered pillars.
 
 ## Spell selection checks
 

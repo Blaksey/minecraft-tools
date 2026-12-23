@@ -34,7 +34,14 @@ public final class IceFormation {
 	private final BlockPos center;
 	private final List<BlockPos> offsets;
 	private final long expires;
+	private long nextGrowth = Long.MIN_VALUE;
+	private Growth impact;
 	private int cursor;
+
+	@FunctionalInterface
+	interface Growth {
+		void erupt(ServerLevel level, Player player, BlockPos center);
+	}
 
 	private IceFormation(Player player, BlockPos center, List<BlockPos> offsets, long expires) {
 		this.owner = player.getUUID();
@@ -103,6 +110,23 @@ public final class IceFormation {
 		}
 	}
 
+	record Peak(BlockPos center, List<BlockPos> cells, int delay) {}
+
+	static boolean spikes(ServerLevel level, Player player, List<Peak> peaks, Growth impact) {
+		var queue = ACTIVE.computeIfAbsent(level, key -> new ArrayDeque<>());
+		if (queue.size() + peaks.size() > MAX_PENDING) {
+			return false;
+		}
+		for (var peak : peaks) {
+			long start = level.getGameTime() + peak.delay();
+			var job = new IceFormation(player, peak.center(), peak.cells(), start + 100);
+			job.nextGrowth = start;
+			job.impact = impact;
+			queue.addLast(job);
+		}
+		return true;
+	}
+
 	static List<BlockPos> wall(Direction depth, boolean side) {
 		var cells = new ArrayList<BlockPos>();
 		for (int y = 0; y < 6; y++) {
@@ -141,14 +165,36 @@ public final class IceFormation {
 			return;
 		}
 		int remaining = CHECKS_PER_TICK;
-		while (!queue.isEmpty() && remaining > 0) {
+		int waiting = 0;
+		while (waiting < queue.size() && remaining > 0) {
 			var job = queue.removeFirst();
+			if (level.getGameTime() < job.nextGrowth) {
+				queue.addLast(job);
+				waiting++;
+				continue;
+			}
+			waiting = 0;
 			if (level.getGameTime() >= job.expires || !(level.getEntity(job.owner) instanceof Player player)
-					|| !player.isAlive() || player.isSpectator() || !IceTerrain.allowed(level, player, job.center)) {
+					|| !player.isAlive() || player.isSpectator() || !level.isLoaded(job.center)) {
+				continue;
+			}
+			if (job.impact != null) {
+				job.impact.erupt(level, player, job.center);
+				job.impact = null;
+			}
+			if (!IceTerrain.allowed(level, player, job.center)) {
 				continue;
 			}
 			int before = job.cursor;
 			int end = Math.min(job.offsets.size(), before + Math.min(remaining, 128));
+			if (job.nextGrowth != Long.MIN_VALUE) {
+				// Reveal at most two vertical layers per tick, even on small spires.
+				int limit = job.offsets.get(before).getY() + 2;
+				while (job.offsets.get(end - 1).getY() >= limit) {
+					end--;
+				}
+				job.nextGrowth = level.getGameTime() + 1;
+			}
 			boolean placed = false;
 			while (job.cursor < end) {
 				var result = job.place(level, player, job.center.offset(job.offsets.get(job.cursor)));
