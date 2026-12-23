@@ -4,6 +4,20 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 // Small pixel glyphs stay sharp at integer GUI scales.
 enum SpellIcon {
+	BLIZZARD(0xFF395CCC, 0xFF7DDFFF, 0xFFF3FFFF,
+			"     ***     ",
+			"   **###*    ",
+			"  *######**  ",
+			" *#########* ",
+			"*###########*",
+			" *+++++++++* ",
+			"     *     * ",
+			"  * *   * *  ",
+			" #     #     ",
+			"    #     #  ",
+			"  *    *     ",
+			" *    *   *  ",
+			"         *   "),
 	FROST_NOVA(0xFF3756CF, 0xFF51D6FF, 0xFFE7FFFF,
 			"      *      ",
 			"    +*#*+    ",
@@ -145,6 +159,7 @@ enum SpellIcon {
 			case "ice_shard" -> ICE_SHARD;
 			case "frost_beam" -> FROST_BEAM;
 			case "ice_tornado" -> ICE_TORNADO;
+			case "blizzard" -> BLIZZARD;
 			case "frost_nova" -> FROST_NOVA;
 			case "meteor" -> METEOR;
 			case "tornado" -> TORNADO;

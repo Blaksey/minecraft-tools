@@ -16,7 +16,7 @@ Chunk 17 started with a single piercing crystal for each input. Chunk 19 adds th
 | Charged tap | 8 | 12 | 2 |
 | Charged hold for 20 ticks and release | 10 | 14 | 3 |
 
-Damage is in points before armor and shatter bonuses. Ice Shard, Frost Beam, Ice Tornado and Frost Nova are implemented. The design tables include future spells and terrain effects.
+Damage is in points before armor and shatter bonuses. Ice Shard, Frost Beam, Ice Tornado, Frost Nova and Blizzard are implemented. The design tables include future spells and terrain effects.
 
 ### Implementation plan
 
@@ -28,7 +28,7 @@ Damage is in points before armor and shatter bonuses. Ice Shard, Frost Beam, Ice
 - [x] 22. Temporary ice paths over water and ground.
 - [x] 23. Charged walls and glaciers.
 - [x] 24. Frost Nova.
-- [ ] 25. Blizzard.
+- [x] 25. Blizzard.
 - [ ] 26–27. Glacial Spike and large terrain effects.
 - [ ] 28. Balance and regression checks across both staffs.
 
@@ -46,7 +46,7 @@ Chunk 17 passed the offline build and Fabric server settings initialization. Res
 
 - Line up two mobs, a solid wall and a third mob. Both exposed mobs should take damage once per shard. The wall and third mob should remain intact. Repeat rapidly while flying.
 - Press R for a blue tint and faster shot. Toggle B independently. Check tap and hold, including the ready message and sound after one second.
-- G should show Ice Shard, Frost Beam, Ice Tornado and Frost Nova on shortcuts 1–4. V and Shift + V should switch between them. Switch to Fireball and check all five wheel shortcuts and a normal Fireball cast. Reload and verify each staff kept its settings.
+- G should show Ice Shard, Frost Beam, Ice Tornado, Frost Nova and Blizzard on shortcuts 1–5. V and Shift + V should switch between them. Switch to Fireball and check all five wheel shortcuts and a normal Fireball cast. Reload and verify each staff kept its settings.
 - Craft the staff and check the costs above in Survival. Creative should preserve durability.
 
 ## Normal
@@ -235,11 +235,35 @@ Each wave can hit an exposed mob once. The first freezes surviving mobs or shatt
 
 **Automated checks.** The offline build and Fabric server settings initialization passed. Temporary checks covered six casts, 906 terrain columns across both patterns, statue and shatter timing, packet styles, ice restoration, cover, beam, shards, funnels and spell selection.
 
-**Player testing pending.** Use matching client and server builds for the updated Frost effects.
+**Player feedback.** Frost Nova passed playtesting. Keep the current size and timing.
 
 - Compare all six casts on open ground and in flight. Check wave visibility over new ice and crosshair clarity.
 - Compare exposed mobs with mobs behind a wall. Watch for the statue bands and cast again to shatter.
 - Try Ice Age across a shoreline beside a glacier. Check the second wave, returning water and intact glacier.
+
+## Chunk 25 — Blizzard
+
+Press G then 5 for Blizzard (`blakseys-tools:blizzard`). Aim at an exposed mob, block or water surface within 48 blocks. The storm starts over that column. Moving storms follow the direction you faced at release. Misses and blocked casts cost no durability.
+
+| Mode | Input | Radius | Duration | Damage per pulse | Durability | Effect |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| Normal | Standard | 5 | 4 s | 2 | 3 | Stationary snowfall |
+| Normal | Charged tap | 6 | 6 s | 3 | 6 | Snowstorm travels about 29 blocks forward |
+| Normal | Charged hold | 8 | 7 s | 3 | 12 | Three piercing icicles every quarter second |
+| Absolute Zero | Standard | 7 | 5 s | 4 | 6 | Dense hail that freezes on first hit |
+| Absolute Zero | Charged tap | 9 | 8 s | 5 | 12 | Roaming hail sweeps six blocks to either side as it advances |
+| Absolute Zero | Charged hold | 12 | 9 s | 4 | 24 | Eternal Winter drops six glaciers at 1.5-second intervals |
+
+Storms pulse immediately and once per second against exposed mobs. Roofs shelter mobs from pulses. Falling projectiles use Ice Shard collision, damage and shatter rules and can hit other players where PvP allows. The first glacier falls in the center and the others spread around it. No storm edits blocks. Each caster can sustain three storms per dimension. A fourth replaces the oldest.
+
+**Automated checks.** The offline build and Fabric server settings initialization passed. Temporary checks covered all six profiles, paths over 72 headings, projectile counts, Frost effect packets, five-slot wheel geometry and previous Frost spells.
+
+**Player testing pending.** Use matching client and server builds for the snow and hail effects.
+
+- Cast beside a roof and compare sheltered mobs with exposed ones. Check freeze and shatter timing.
+- Compare both charged taps across a slope and water. Fly through the storm and check crosshair visibility.
+- Compare both ultimates for impact, sound and frame rate with overlapping storms.
+- Retest Fireball Staff Meteor targeting on a block and a mob after the targeting code was shared.
 
 ### Future terrain experiments
 

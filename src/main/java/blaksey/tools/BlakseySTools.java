@@ -3,6 +3,7 @@ package blaksey.tools;
 import blaksey.tools.entity.FireElemental;
 import blaksey.tools.item.ElementalStaffItem;
 import blaksey.tools.item.ModItems;
+import blaksey.tools.magic.element.frost.Blizzard;
 import blaksey.tools.magic.element.frost.FreezeEffect;
 import blaksey.tools.magic.element.frost.IceFormation;
 import blaksey.tools.magic.element.frost.IceShard;
@@ -42,6 +43,7 @@ public class BlakseySTools implements ModInitializer {
 		TornadoSpell.initialize();
 		ChainSpell.initialize();
 		RadialSpell.initialize();
+		Blizzard.initialize();
 		PayloadTypeRegistry.clientboundPlay().register(TornadoPayload.TYPE, TornadoPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(BeamPayload.TYPE, BeamPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(FrostPayload.TYPE, FrostPayload.CODEC);
